@@ -39,12 +39,15 @@ export class AgroAudio {
     this.volume = 0.65;
     this.scenario = 'normal';
     this.gateClosed = false;
+    this.level = 'AMAN';
     this.master = null;
     this.riverGain = null;
     this.rainGain = null;
     this.breezeGain = null;
     this.dropTimer = null;
     this.birdTimer = null;
+    this.buzzerTimer = null;
+    this.buzzerOn = false;
   }
 
   ensureContext() {
@@ -180,6 +183,9 @@ export class AgroAudio {
     if (on) {
       this.ensureContext();
       if (this.ctx?.state === 'suspended') this.ctx.resume();
+      this.updateBuzzerLoop();
+    } else {
+      this.stopBuzzerLoop();
     }
     this.applyMix();
   }
@@ -189,13 +195,80 @@ export class AgroAudio {
     this.applyMix();
   }
 
-  setState(scenario, gateClosed) {
+  setState(scenario, gateClosed, level = 'AMAN') {
     const gateChanged = this.gateClosed !== gateClosed;
     this.scenario = scenario;
     this.gateClosed = gateClosed;
+    this.level = level;
     if (this.enabled && this.ctx) {
       this.applyMix();
       if (gateChanged) this.playGateMove(gateClosed);
+      this.updateBuzzerLoop();
+    } else {
+      this.stopBuzzerLoop();
+    }
+  }
+
+  // Authentic 5V active-piezo buzzer cadence (beep-beep-beep ~2.35 kHz) when level === 'BAHAYA'
+  updateBuzzerLoop() {
+    if (this.enabled && this.level === 'BAHAYA') {
+      if (this.buzzerTimer) return;
+      const fireBeep = () => {
+        if (!this.enabled || !this.ctx || this.level !== 'BAHAYA') {
+          this.stopBuzzerLoop();
+          return;
+        }
+        this.playPiezoPulse(2380, 0.16, 0.09);
+      };
+      fireBeep();
+      this.buzzerTimer = setInterval(fireBeep, 420);
+    } else {
+      this.stopBuzzerLoop();
+    }
+  }
+
+  stopBuzzerLoop() {
+    if (this.buzzerTimer) {
+      clearInterval(this.buzzerTimer);
+      this.buzzerTimer = null;
+    }
+  }
+
+  playPiezoPulse(freq = 2380, dur = 0.16, peak = 0.09) {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const bp = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq, now);
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(freq * 1.008, now); // subtle piezo body buzz
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(freq, now);
+    bp.Q.value = 3.2;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.008);
+    g.gain.setValueAtTime(peak, now + dur - 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(bp);
+    osc2.connect(bp);
+    bp.connect(g).connect(this.master);
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + dur + 0.01);
+    osc2.stop(now + dur + 0.01);
+  }
+
+  testBuzzer() {
+    this.ensureContext();
+    if (this.ctx?.state === 'suspended') this.ctx.resume();
+    const wasOff = !this.enabled;
+    if (wasOff && this.master) this.master.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+    [0, 260, 520].forEach((ms) => setTimeout(() => this.playPiezoPulse(2380, 0.15, 0.1), ms));
+    if (wasOff && this.master) {
+      setTimeout(() => { if (!this.enabled) this.master.gain.setValueAtTime(0, this.ctx.currentTime); }, 900);
     }
   }
 
@@ -249,32 +322,13 @@ export class AgroAudio {
 
   playAlert(level) {
     if (!this.enabled || !this.ctx) return;
-    const now = this.ctx.currentTime;
     if (level === 'BAHAYA') {
-      [0, 0.18].forEach((offset) => {
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'square';
-        const lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 1400;
-        osc.frequency.setValueAtTime(offset === 0 ? 740 : 580, now + offset);
-        g.gain.setValueAtTime(0.045, now + offset);
-        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
-        osc.connect(lp).connect(g).connect(this.master);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.14);
-      });
+      this.updateBuzzerLoop();
     } else if (level === 'WASPADA') {
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      g.gain.setValueAtTime(0.04, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-      osc.connect(g).connect(this.master);
-      osc.start(now);
-      osc.stop(now + 0.2);
+      this.stopBuzzerLoop();
+      this.playPiezoPulse(1280, 0.12, 0.055);
+    } else {
+      this.stopBuzzerLoop();
     }
   }
 

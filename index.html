@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AGRO-RESILIENCE — Smart AutoGate &amp; Filter Biochar-Zeosilika</title>
+    <title>AgroResilience</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,11 +22,7 @@
             </svg>
           </div>
           <div class="brand-text">
-            <div class="brand-title-row">
-              <h1>AGRO-RESILIENCE</h1>
-              <span class="badge-pill">SDG 2 &amp; 12</span>
-            </div>
-            <p class="brand-sub" id="brandSub">Smart AutoGate dan Filter Biochar-Zeosilika · Rancaekek</p>
+            <h1>AgroResilience</h1>
           </div>
         </div>
 
@@ -163,9 +159,28 @@
           </div>
         </section>
 
-        <aside class="inspector-pane" aria-label="Panel Teknis dan Simulasi">
+        <aside class="inspector-pane" id="inspectorPane" aria-label="Panel Teknis 3D">
           <div class="tab-bar" id="inspectorTabs"></div>
           <div class="tab-body" id="inspectorBody"></div>
+        </aside>
+
+        <aside class="phone-pane" id="phonePane" aria-label="Simulasi HP Petani" hidden>
+          <p class="phone-caption" id="phoneCaption">Tampilan di HP petani. Klik uji air di kiri untuk melihat layar dan buzzer bereaksi.</p>
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar">
+                <span id="phoneClock">10:30</span>
+                <span class="phone-notch" aria-hidden="true"></span>
+                <span>4G · 92%</span>
+              </div>
+              <div class="phone-push" id="phonePush" hidden>
+                <span id="phonePushText">BUZZER AKTIF — Limbah terdeteksi</span>
+                <button class="btn-xs" id="btnTestBuzzerPush" style="flex:0;padding:2px 6px;font-size:9.5px">Tes</button>
+              </div>
+              <div class="phone-body" id="phoneBody"></div>
+              <nav class="phone-nav" id="phoneNav" aria-label="Menu aplikasi HP"></nav>
+            </div>
+          </div>
         </aside>
       </main>
     </div>

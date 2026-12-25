@@ -49,6 +49,8 @@ const state = {
   zeoPct: 40,
   chiPct: 5,
   calcAreaHa: 0.5,
+  howMat: { biochar: true, zeolite: true, chitosan: true },
+  mapSelected: 'jelegong',
 
   trend: [],
   logs: [...INITIAL_LOGS],
@@ -61,6 +63,10 @@ for (let i = 0; i < 16; i++) {
 
 const t = () => UI_TEXT[state.lang];
 const isEn = () => state.lang === 'en';
+const levelLabel = (lv) => {
+  if (!isEn()) return lv;
+  return lv === 'BAHAYA' ? 'DANGER' : lv === 'WASPADA' ? 'WATCH' : 'SAFE';
+};
 
 function rgbToHex([r, g, b]) {
   return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -130,7 +136,7 @@ function recomputeLive(pushTrend = false, triggerLog = false) {
 
   const eff = computeChemEfficiency();
   scene.updateTelemetry(state, eff.overall / 100, state.scenario);
-  audio.setState(state.scenario, state.gateClosed);
+  audio.setState(state.scenario, state.gateClosed, state.level);
 
   if (pushTrend) {
     state.trend.push({ pH: state.pH, tds: state.tds, deltaE: state.deltaE });
@@ -190,14 +196,14 @@ function applyScenario(id) {
   document.querySelectorAll('.scn-btn').forEach((b) => b.classList.toggle('active', b.dataset.scn === id));
   recomputeLive(true, true);
   if (state.view === 'workbench' || state.view === 'webapp') renderInspector();
-  showToast(`${isEn() ? s.labelEn : s.label} -> ${state.level} (${t().scoreWord} ${state.score})`);
+  showToast(`${isEn() ? s.labelEn : s.label} -> ${levelLabel(state.level)} (${t().scoreWord} ${state.score})`);
 }
 
 function updateViewportBadges() {
   const v = VERSIONS[state.version];
   const dot = document.getElementById('vpStatusDot');
   dot.className = 'dot ' + (state.level === 'BAHAYA' ? 'live-red' : state.level === 'WASPADA' ? 'live-amber' : 'live-green');
-  document.getElementById('vpStatusText').textContent = `${isEn() ? v.shortEn : v.short} · ${PARTS.length} part · ${state.level}`;
+  document.getElementById('vpStatusText').textContent = `${isEn() ? v.shortEn : v.short} · ${PARTS.length} ${isEn() ? 'parts' : 'part'} · ${levelLabel(state.level)}`;
   document.getElementById('vpChipMetrics').textContent =
     `pH ${state.pH.toFixed(1).replace('.', isEn() ? '.' : ',')} · TDS ${Math.round(state.tds)} · ΔE ${Math.round(state.deltaE)} · ${t().scoreWord} ${state.score}`;
 
@@ -210,11 +216,12 @@ function updateViewportBadges() {
 
 function applyStaticLabels() {
   const L = t();
-  document.getElementById('brandSub').textContent = L.brandSub;
   document.getElementById('navIntro').textContent = L.navIntro;
   document.getElementById('navHow').textContent = L.navHow;
   document.getElementById('nav3d').textContent = L.nav3d;
   document.getElementById('navSim').textContent = L.navSim;
+  document.getElementById('phoneCaption').textContent = L.phoneHint;
+  document.getElementById('btnTestBuzzerPush').textContent = isEn() ? 'Test' : 'Tes';
   document.getElementById('btnVerV1').textContent = L.verV1;
   document.getElementById('btnVerV2').textContent = L.verV2;
   document.getElementById('soundLabel').textContent = state.soundOn ? L.soundOn : L.soundOff;
@@ -263,6 +270,8 @@ function showView(view, camPreset = null) {
   document.getElementById('workspaceRoot').hidden = !isSplit;
   document.getElementById('versionSwitcher').hidden = !isSplit;
   document.getElementById('btnBackdrop').hidden = !isSplit;
+  document.getElementById('inspectorPane').hidden = view !== 'workbench';
+  document.getElementById('phonePane').hidden = view !== 'webapp';
 
   if (view === 'intro') renderIntroPage();
   if (view === 'how') renderHowPage();
@@ -280,12 +289,39 @@ function showView(view, camPreset = null) {
 }
 
 // ======================== EDITORIAL PAGES ========================
+const MAP_INFO = {
+  industri: {
+    id: 'Zona Industri Tekstil (Hulu): sumber potensial limbah pencelupan (Cr, Pb, zat warna) yang masuk ke aliran sungai bila pengolahan tidak optimal.',
+    en: 'Textile Industrial Zone (Upstream): source of dyeing effluent (Cr, Pb, synthetic dyes) entering the river when treatment falls short.',
+  },
+  sungai: {
+    id: 'Sungai Cikijing: saluran irigasi utama sepanjang kawasan Rancaekek. Rawan pembuangan limbah malam hari (midnight dumping) saat hujan.',
+    en: 'Cikijing River: primary irrigation artery for Rancaekek, vulnerable to illegal night discharges during rain.',
+  },
+  jelegong: {
+    id: 'Desa Jelegong (Area Terdampak): bagian dari >1.200 ha sawah terdampak limbah cair; lokasi kandidat utama demplot awal 0,5 ha.',
+    en: 'Jelegong Village (Affected Area): part of >1,200 ha of affected paddy fields and primary candidate site for the 0.5 ha pilot.',
+  },
+  linggar: {
+    id: 'Desa Linggar (Area Terdampak): lahan sawah produktif yang mengalami penurunan hasil panen akibat akumulasi limbah dan perubahan warna air.',
+    en: 'Linggar Village (Affected Area): productive farmland facing lower yields from accumulated effluent and discolored irrigation water.',
+  },
+  bojongloa: {
+    id: 'Desa Bojongloa (Hilir): menerima aliran lanjutan dari DAS Cikijing, membutuhkan perlindungan agar pencemaran tidak meluas ke petak baru.',
+    en: 'Bojongloa Village (Downstream): receives continuing Cikijing flow and needs protection to stop further spread.',
+  },
+  pilot: {
+    id: 'Titik Pilot AgroResilience (0,5 ha): 1 unit Smart AutoGate, filter Biochar-Zeosilika, 0,25 ha petak perlakuan + 0,25 ha petak kontrol selama 7 bulan.',
+    en: 'AgroResilience Pilot (0.5 ha): 1 Smart AutoGate, Biochar-Zeosilica filter, 0.25 ha treated + 0.25 ha control plot over 7 months.',
+  },
+};
+
 function renderIntroPage() {
   const d = t().intro;
   const el = document.getElementById('pageIntro');
+  const mapTxt = MAP_INFO[state.mapSelected]?.[state.lang] || MAP_INFO.jelegong.id;
   el.innerHTML = `
     <div class="editorial-wrap">
-      <p class="kicker">${d.kicker}</p>
       <h2 class="ed-title">${d.title}</h2>
       <p class="ed-lead">${d.lead}</p>
       <div class="cta-row">
@@ -299,8 +335,82 @@ function renderIntroPage() {
       </div>
 
       <div class="ed-card">
+        <h2>${d.mapTitle}</h2>
+        <p>${d.mapSub}</p>
+        <div class="map-box">
+          <svg viewBox="0 0 800 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Peta skematik DAS Cikijing Rancaekek">
+            <!-- Affected paddy zone (>1,200 ha) -->
+            <rect x="210" y="34" width="548" height="178" rx="18" fill="#dfe8d4" stroke="#9ab088" stroke-width="2" stroke-dasharray="6 5" />
+            <text x="485" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="#3a4f31" font-family="Plus Jakarta Sans, sans-serif">
+              ${isEn() ? 'Affected Paddy Belt (>1,200 hectares · Rancaekek)' : 'Hamparan Sawah Terdampak (>1.200 hektare · Rancaekek)'}
+            </text>
+
+            <!-- River Cikijing flowing left to right -->
+            <path d="M 30 128 C 160 112, 240 146, 390 126 C 530 108, 630 138, 770 122" fill="none" stroke="#809dad" stroke-width="18" stroke-linecap="round" />
+            <path d="M 30 128 C 160 112, 240 146, 390 126 C 530 108, 630 138, 770 122" fill="none" stroke="#5b7c8e" stroke-width="2" stroke-dasharray="8 8" />
+
+            <!-- Industrial zone -->
+            <g class="map-node" data-map="industri">
+              <rect x="34" y="74" width="128" height="96" rx="12" fill="#e6cdc5" stroke="#962e2a" stroke-width="${state.mapSelected === 'industri' ? 3.5 : 1.8}" />
+              <text x="98" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#6b221e" font-family="Space Grotesk, sans-serif">${isEn() ? 'Textile Zone' : 'Zona Industri'}</text>
+              <text x="98" y="133" text-anchor="middle" font-size="10.5" fill="#7c3631" font-family="Plus Jakarta Sans, sans-serif">${isEn() ? 'Upstream' : 'Hulu'}</text>
+            </g>
+
+            <!-- River label -->
+            <g class="map-node" data-map="sungai">
+              <rect x="194" y="150" width="128" height="30" rx="8" fill="#fffdf8" stroke="#5b7c8e" stroke-width="${state.mapSelected === 'sungai' ? 3 : 1.4}" />
+              <text x="258" y="169" text-anchor="middle" font-size="11" font-weight="700" fill="#3a5666" font-family="Space Grotesk, sans-serif">Sungai Cikijing</text>
+            </g>
+
+            <!-- Village markers -->
+            <g class="map-node" data-map="jelegong">
+              <circle cx="330" cy="108" r="17" fill="#c9a276" stroke="#5c4033" stroke-width="${state.mapSelected === 'jelegong' ? 3.5 : 1.8}" />
+              <text x="330" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#432d23" font-family="Space Grotesk, sans-serif">Jelegong</text>
+            </g>
+            <g class="map-node" data-map="linggar">
+              <circle cx="515" cy="156" r="17" fill="#c9a276" stroke="#5c4033" stroke-width="${state.mapSelected === 'linggar' ? 3.5 : 1.8}" />
+              <text x="515" y="189" text-anchor="middle" font-size="11.5" font-weight="700" fill="#432d23" font-family="Space Grotesk, sans-serif">Linggar</text>
+            </g>
+            <g class="map-node" data-map="bojongloa">
+              <circle cx="685" cy="106" r="17" fill="#c9a276" stroke="#5c4033" stroke-width="${state.mapSelected === 'bojongloa' ? 3.5 : 1.8}" />
+              <text x="685" y="82" text-anchor="middle" font-size="11.5" font-weight="700" fill="#432d23" font-family="Space Grotesk, sans-serif">Bojongloa</text>
+            </g>
+
+            <!-- Pilot marker -->
+            <g class="map-node" data-map="pilot">
+              <rect x="372" y="110" width="90" height="32" rx="8" fill="#4a6741" stroke="#fffdf8" stroke-width="${state.mapSelected === 'pilot' ? 3.5 : 2}" />
+              <text x="417" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#fffdf8" font-family="Space Grotesk, sans-serif">Pilot 0,5 ha</text>
+            </g>
+          </svg>
+          <div class="map-detail">${mapTxt}</div>
+        </div>
+      </div>
+
+      <div class="ed-card">
+        <h2>${d.scaleTitle}</h2>
+        <div class="scale-bars">
+          <div class="scale-row"><strong class="mono">${d.scaleItems[0][0]}</strong><div class="scale-track"><div class="scale-fill" style="width:100%;background:#962e2a"></div></div></div>
+          <div class="scale-row"><span style="grid-column:2;margin-top:-6px;font-size:11px;color:var(--text-subtle)">${d.scaleItems[0][1]}</span></div>
+          <div class="scale-row"><strong class="mono">${d.scaleItems[1][0]}</strong><div class="scale-track"><div class="scale-fill" style="width:14%;background:#a35733"></div></div></div>
+          <div class="scale-row"><span style="grid-column:2;margin-top:-6px;font-size:11px;color:var(--text-subtle)">${d.scaleItems[1][1]}</span></div>
+          <div class="scale-row"><strong class="mono">${d.scaleItems[2][0]}</strong><div class="scale-track"><div class="scale-fill" style="width:2.5%;min-width:14px;background:#4a6741"></div></div></div>
+          <div class="scale-row"><span style="grid-column:2;margin-top:-6px;font-size:11px;color:var(--text-subtle)">${d.scaleItems[2][1]}</span></div>
+        </div>
+        <h3 style="font-family:var(--font-display);font-size:14px;color:var(--brown-dark);margin:16px 0 4px">${d.yieldTitle}</h3>
+        <div class="yield-grid">
+          <div class="yield-box">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span>${d.yieldNormal}</span><strong class="mono">6 t/ha</strong></div>
+            <div class="yield-bar" style="width:100%;background:#4a6741"></div>
+          </div>
+          <div class="yield-box">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span>${d.yieldPolluted}</span><strong class="mono">${isEn() ? '2–3.5 t/ha' : '2–3,5 t/ha'}</strong></div>
+            <div class="yield-bar" style="width:46%;background:#962e2a"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ed-card">
         <h2>${d.whyTitle}</h2>
-        <p>${d.whyBody}</p>
         <ul class="ed-list">
           ${d.whyPoints.map(([k, v]) => `<li><strong>${k}</strong> ${v}</li>`).join('')}
         </ul>
@@ -316,6 +426,9 @@ function renderIntroPage() {
         </table>
       </div>
     </div>`;
+  el.querySelectorAll('[data-map]').forEach((node) => {
+    node.onclick = () => { state.mapSelected = node.dataset.map; renderIntroPage(); };
+  });
   el.querySelector('#introHow').onclick = () => showView('how');
   el.querySelector('#intro3d').onclick = () => showView('workbench', 'iso');
   el.querySelector('#introSim').onclick = () => showView('webapp', 'iso');
@@ -324,28 +437,51 @@ function renderIntroPage() {
 function renderHowPage() {
   const d = t().how;
   const rows = SCORE_TABLE[state.lang];
+  const m = state.howMat;
+  const pollutants = [
+    { name: 'Pb²⁺', charge: '+', ok: m.zeolite || m.biochar,
+      why: m.zeolite ? (isEn() ? 'Caught by zeolite ion exchange' : 'Tukar ion di zeolit') : m.biochar ? (isEn() ? 'Weakly held by biochar' : 'Terserap sebagian di biochar') : (isEn() ? 'Slips through' : 'Lolos') },
+    { name: 'Cr³⁺', charge: '+', ok: m.zeolite || m.biochar,
+      why: m.zeolite ? (isEn() ? 'Caught in zeolite pores' : 'Masuk rongga zeolit') : m.biochar ? (isEn() ? 'Held slightly by biochar' : 'Tertahan sebagian') : (isEn() ? 'Slips through' : 'Lolos') },
+    { name: 'Cr(VI)', charge: '−', ok: m.biochar || m.chitosan,
+      why: m.biochar && m.chitosan ? (isEn() ? 'Reduced + bound by chitosan' : 'Direduksi biochar + diikat kitosan') : m.biochar ? (isEn() ? 'Reduced to Cr(III) by biochar' : 'Direduksi biochar jadi Cr(III)') : m.chitosan ? (isEn() ? 'Bound by −NH₃⁺' : 'Diikat gugus −NH₃⁺') : (isEn() ? 'Repelled by zeolite' : 'Ditolak zeolit (−)') },
+    { name: isEn() ? 'Basic Dye' : 'Warna Basa', charge: '+', ok: m.zeolite || m.biochar,
+      why: m.zeolite && m.biochar ? (isEn() ? 'Trapped in pores & (−) sites' : 'Pori biochar + muatan (−) zeolit') : m.zeolite ? (isEn() ? 'Pulled by negative zeolite' : 'Ditarik muatan (−) zeolit') : m.biochar ? (isEn() ? 'Trapped in carbon pores' : 'Masuk pori biochar') : (isEn() ? 'Slips through' : 'Lolos') },
+    { name: 'Azo / Reactive', charge: '−', ok: m.chitosan,
+      why: m.chitosan ? (isEn() ? 'Captured by chitosan (+)' : 'Ditarik kitosan (+)') : (isEn() ? 'Repelled without chitosan' : 'Ditolak tanpa kitosan') },
+  ];
+
   const el = document.getElementById('pageHow');
   el.innerHTML = `
     <div class="editorial-wrap">
-      <p class="kicker">${d.kicker}</p>
-      <h2 class="ed-title">${d.title}</h2>
-      <p class="ed-lead">${d.lead}</p>
+      <h2 class="ed-title" style="margin-bottom:16px">${d.title}</h2>
 
       ${d.steps.map((s) => `
         <div class="how-step">
           <div class="how-num">${s.n}</div>
-          <div>
+          <div class="how-step-body">
             <h3>${s.title}</h3>
             <p>${s.body}</p>
           </div>
           <button class="btn-outline" data-jump-cam="${s.cam}">${d.jumpBtn}</button>
         </div>`).join('')}
 
-      <div class="ed-card" style="margin-top:20px">
+      <div class="ed-card" style="margin-top:18px">
         <h2>${d.chemTitle}</h2>
-        <p>${d.chemLead}</p>
-        <div class="chem-grid-3">
-          ${d.chemCards.map(([h, p]) => `<div class="chem-box"><h4>${h}</h4><p>${p}</p></div>`).join('')}
+        <p>${d.chemSub}</p>
+        <div class="mat-toggle-row">
+          <button class="mat-pill ${m.biochar ? 'active' : ''}" data-mat="biochar"><span class="dot-m"></span>Biochar (55%)</button>
+          <button class="mat-pill ${m.zeolite ? 'active' : ''}" data-mat="zeolite"><span class="dot-m"></span>${isEn() ? 'Zeolite (40%)' : 'Zeolit (40%)'}</button>
+          <button class="mat-pill ${m.chitosan ? 'active' : ''}" data-mat="chitosan"><span class="dot-m"></span>${isEn() ? 'Chitosan (5%)' : 'Kitosan (5%)'}</button>
+        </div>
+        <div class="pollutant-grid">
+          ${pollutants.map((p) => `
+            <div class="pol-card ${p.ok ? 'caught' : 'missed'}">
+              <span class="pol-charge">${isEn() ? 'Charge' : 'Muatan'} ${p.charge}</span>
+              <div class="pol-name">${p.name}</div>
+              <div class="pol-state">${p.ok ? (isEn() ? 'Captured' : 'Tertangkap') : (isEn() ? 'Passes through' : 'Lolos')}</div>
+              <div class="pol-why">${p.why}</div>
+            </div>`).join('')}
         </div>
       </div>
 
@@ -363,6 +499,12 @@ function renderHowPage() {
     </div>`;
   el.querySelectorAll('[data-jump-cam]').forEach((b) => {
     b.onclick = () => showView('workbench', b.dataset.jumpCam);
+  });
+  el.querySelectorAll('[data-mat]').forEach((b) => {
+    b.onclick = () => {
+      state.howMat[b.dataset.mat] = !state.howMat[b.dataset.mat];
+      renderHowPage();
+    };
   });
   el.querySelector('#howSim').onclick = () => showView('webapp', 'iso');
   el.querySelector('#how3d').onclick = () => showView('workbench', 'iso');
@@ -411,13 +553,28 @@ function renderTabs() {
     ? Object.entries(L.tabs3d).map(([id, label]) => ({ id, label }))
     : Object.entries(L.tabsSim).map(([id, label]) => ({ id, label }));
   if (!list.some((x) => x.id === state.tab)) state.tab = list[0].id;
-  const bar = document.getElementById('inspectorTabs');
-  bar.innerHTML = list.map((x) => `<button class="tab-btn ${x.id === state.tab ? 'active' : ''}" data-tab="${x.id}">${x.label}</button>`).join('');
-  bar.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => { state.tab = b.dataset.tab; renderTabs(); renderInspector(); }; });
+  if (state.view === 'webapp') {
+    const nav = document.getElementById('phoneNav');
+    nav.innerHTML = list.map((x) => `<button class="phone-nav-btn ${x.id === state.tab ? 'active' : ''}" data-tab="${x.id}">${x.label}</button>`).join('');
+    nav.querySelectorAll('.phone-nav-btn').forEach((b) => { b.onclick = () => { state.tab = b.dataset.tab; renderTabs(); renderInspector(); }; });
+  } else {
+    const bar = document.getElementById('inspectorTabs');
+    bar.innerHTML = list.map((x) => `<button class="tab-btn ${x.id === state.tab ? 'active' : ''}" data-tab="${x.id}">${x.label}</button>`).join('');
+    bar.querySelectorAll('.tab-btn').forEach((b) => { b.onclick = () => { state.tab = b.dataset.tab; renderTabs(); renderInspector(); }; });
+  }
 }
 
 function renderInspector() {
-  const body = document.getElementById('inspectorBody');
+  const body = state.view === 'webapp'
+    ? document.getElementById('phoneBody')
+    : document.getElementById('inspectorBody');
+  // Update phone status clock & danger push alert banner
+  const push = document.getElementById('phonePush');
+  const s = SCENARIOS[state.scenario];
+  document.getElementById('phoneClock').textContent = s ? s.time.replace(' WIB', '') : '10:30';
+  push.hidden = state.level !== 'BAHAYA';
+  document.getElementById('phonePushText').textContent = isEn() ? 'BUZZER ON — Gate closed' : 'BUZZER AKTIF — Pintu ditutup';
+
   if (state.tab === 'parts') return renderPartsTab(body);
   if (state.tab === 'pinout') return renderPinoutTab(body);
   if (state.tab === 'chem' || state.tab === 'lab') return renderChemTab(body);
@@ -570,7 +727,7 @@ function renderMonitorTab(el) {
   el.innerHTML = `
     <div class="status-banner ${cls}">
       <div>
-        <div class="status-big">${state.level} · ${L.scoreWord} ${state.score}/7</div>
+        <div class="status-big">${levelLabel(state.level)} · ${L.scoreWord} ${state.score}/7</div>
         <div class="status-sub">${L.statusDesc[state.level]}</div>
       </div>
       <div class="gate-pill">${state.gateClosed ? L.gateClosed : L.gateOpen}</div>
@@ -589,7 +746,10 @@ function renderMonitorTab(el) {
       <div class="kpi-card"><div class="kpi-label"><span>Turbidity</span><span>${L.turbSubNote}</span></div><div class="kpi-val">${Math.round(state.turbidity)} <span style="font-size:11px">NTU</span></div><div class="kpi-note">${state.turbidity >= 100 ? '+1' : '+0'}</div></div>
       <div class="kpi-card"><div class="kpi-label"><span>${L.powerLabel}</span><span>12V</span></div><div class="kpi-val">92%</div><div class="kpi-note">${L.powerSub}</div></div>
     </div>
-    <div class="section-title">${L.manualTitle}</div>
+    <div class="section-title" style="display:flex;justify-content:space-between;align-items:center">
+      <span>${L.manualTitle}</span>
+      <button class="btn-outline" id="btnTestBuzzerMon" style="padding:2px 8px;font-size:10px">${L.testBuzzer}</button>
+    </div>
     <div class="slider-card">
       <div class="slider-row"><div class="slider-head"><span>pH</span><span class="mono">${state.pH.toFixed(1)}</span></div><input type="range" id="simPh" min="4" max="12" step="0.1" value="${state.pH}" /></div>
       <div class="slider-row"><div class="slider-head"><span>TDS (ppm)</span><span class="mono">${Math.round(state.tds)}</span></div><input type="range" id="simTds" min="80" max="1500" step="10" value="${state.tds}" /></div>
@@ -614,6 +774,7 @@ function renderMonitorTab(el) {
     recomputeLive(true, false);
     renderMonitorTab(el);
   };
+  el.querySelector('#btnTestBuzzerMon').onclick = () => { audio.testBuzzer(); showToast(isEn() ? 'Piezo buzzer test' : 'Tes bunyi buzzer'); };
   ['#simPh', '#simTds', '#simDe', '#simTurb'].forEach((id) => {
     el.querySelector(id).onchange = updateManual;
     el.querySelector(id).oninput = (e) => { e.target.previousElementSibling.lastElementChild.textContent = e.target.value; };
@@ -768,10 +929,11 @@ document.querySelectorAll('[data-lang]').forEach((b) => {
 document.getElementById('btnSound').onclick = () => {
   state.soundOn = !state.soundOn;
   audio.setEnabled(state.soundOn);
-  audio.setState(state.scenario, state.gateClosed);
+  audio.setState(state.scenario, state.gateClosed, state.level);
   applyStaticLabels();
   showToast(state.soundOn ? (isEn() ? 'Ambient sound on' : 'Suara alam aktif') : (isEn() ? 'Sound off' : 'Suara dimatikan'));
 };
+document.getElementById('btnTestBuzzerPush').onclick = () => audio.testBuzzer();
 
 document.querySelectorAll('[data-version]').forEach((b) => {
   b.onclick = () => {
