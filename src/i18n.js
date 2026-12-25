@@ -4,6 +4,7 @@ export const UI_TEXT = {
   id: {
     navIntro: 'Pendahuluan',
     navHow: 'Cara Kerja',
+    navHusk: 'Pengolahan',
     nav3d: '3D Alat',
     navSim: 'Simulasi Web',
     verV1: 'V1 Lapangan',
@@ -154,6 +155,7 @@ export const UI_TEXT = {
   en: {
     navIntro: 'Overview',
     navHow: 'How It Works',
+    navHusk: 'Husk Process',
     nav3d: '3D Model',
     navSim: 'Web Simulation',
     verV1: 'V1 Field',

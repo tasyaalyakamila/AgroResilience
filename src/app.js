@@ -51,6 +51,9 @@ const state = {
   calcAreaHa: 0.5,
   howMat: { biochar: true, zeolite: true, chitosan: true },
   mapSelected: 'jelegong',
+  huskRoute: 'village', // 'village' | 'lab'
+  huskStep: 0,
+  huskInputKg: 1000,
 
   trend: [],
   logs: [...INITIAL_LOGS],
@@ -218,6 +221,7 @@ function applyStaticLabels() {
   const L = t();
   document.getElementById('navIntro').textContent = L.navIntro;
   document.getElementById('navHow').textContent = L.navHow;
+  document.getElementById('navHusk').textContent = L.navHusk;
   document.getElementById('nav3d').textContent = L.nav3d;
   document.getElementById('navSim').textContent = L.navSim;
   document.getElementById('phoneCaption').textContent = L.phoneHint;
@@ -267,6 +271,7 @@ function showView(view, camPreset = null) {
   const isSplit = view === 'workbench' || view === 'webapp';
   document.getElementById('pageIntro').hidden = view !== 'intro';
   document.getElementById('pageHow').hidden = view !== 'how';
+  document.getElementById('pageHusk').hidden = view !== 'husk';
   document.getElementById('workspaceRoot').hidden = !isSplit;
   document.getElementById('versionSwitcher').hidden = !isSplit;
   document.getElementById('btnBackdrop').hidden = !isSplit;
@@ -275,6 +280,7 @@ function showView(view, camPreset = null) {
 
   if (view === 'intro') renderIntroPage();
   if (view === 'how') renderHowPage();
+  if (view === 'husk') renderHuskPage();
   if (isSplit) {
     renderTabs();
     renderInspector();
@@ -491,7 +497,13 @@ function renderHowPage() {
           <thead><tr><th>Parameter</th><th>+0</th><th>+1</th><th>+2</th></tr></thead>
           <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
         </table>
-        <div class="cta-row" style="margin:12px 0 0">
+        <div class="wire-qa">
+          ${isEn()
+            ? '<strong>Wired vs. wireless sensors?</strong> Wired probes avoid a second ESP32, battery, and radio link—cheaper and steadier when the sensor bay sits 1–2 m from the gate. Go wireless (ESP-NOW or LoRa) when placing a probe 50–200 m upstream for earlier warnings.'
+            : '<strong>Kabel atau nirkabel?</strong> Jika ruang sensor hanya berjarak 1–2 m dari pintu air, kabel tersembunyi lebih murah dan tahan badai karena tidak butuh ESP32, baterai, atau panel surya kedua. Opsi nirkabel (ESP-NOW / LoRa) cocok bila sensor diletakkan 50–200 m di hulu agar peringatan datang lebih cepat.'}
+        </div>
+        <div class="cta-row" style="margin:14px 0 0">
+          <button class="btn-primary" id="howHusk">${isEn() ? 'Husk to Filter' : 'Pengolahan Sekam'}</button>
           <button class="btn-moss" id="howSim">${d.trySimBtn}</button>
           <button class="btn-secondary" id="how3d">${t().intro.cta3d}</button>
         </div>
@@ -506,8 +518,167 @@ function renderHowPage() {
       renderHowPage();
     };
   });
+  el.querySelector('#howHusk').onclick = () => showView('husk');
   el.querySelector('#howSim').onclick = () => showView('webapp', 'iso');
   el.querySelector('#how3d').onclick = () => showView('workbench', 'iso');
+}
+
+const HUSK_ROUTES = {
+  village: {
+    label: { id: 'Jalur Desa (Pilot 0,5 ha)', en: 'Village Route (0.5 ha Pilot)' },
+    note: {
+      id: 'Sekam padi tidak berubah sendiri menjadi zeolit alam. Pada skala desa, sekam dipirolisis menjadi biochar kaya silika (SiO₂ 35–45%), lalu dicampur zeolit alam Jawa Barat dan lapisan tipis kitosan tanpa bahan kimia keras.',
+      en: 'Rice husk does not turn into natural zeolite on its own. At village scale, pyrolysis converts husk into silica-rich biochar (35–45% SiO₂), blended with West Java natural zeolite and a light chitosan coat without harsh chemicals.',
+    },
+    steps: [
+      { id: { t: 'Cuci & jemur', m: 'Persiapan', d: 'Bersihkan sekam kering dari tanah lalu jemur hingga kadar air rendah agar asap saat pirolisis tipis.' },
+        en: { t: 'Wash & dry', m: 'Prep', d: 'Rinse soil off rice husk and sun-dry thoroughly so pyrolysis runs cleanly with minimal smoke.' } },
+      { id: { t: 'Pirolisis tertutup', m: '400–500 °C · 1–2 jam', d: 'Panaskan sekam di tungku drum tertutup / Kon-Tiki. Hasilnya biochar hitam berpori kaya SiO₂ (rendemen ±32%), bukan abu putih.' },
+        en: { t: 'Closed pyrolysis', m: '400–500 °C · 1–2 h', d: 'Heat inside a closed drum / Kon-Tiki kiln. Output is porous black silica-rich biochar (~32% yield), not white ash.' } },
+      { id: { t: 'Aktivasi zeolit alam', m: 'Tasik / Sukabumi', d: 'Gunakan zeolit ukuran 1–2 mm agar filter tidak mampet. Rendam di air panas + asam sitrat ringan atau NaCl, lalu bilas hingga pH netral.' },
+        en: { t: 'Mild zeolite wash', m: 'Tasik / Sukabumi', d: 'Use 1–2 mm granules so water flows freely. Soak in hot water with citric acid or salt, then rinse to neutral pH.' } },
+      { id: { t: 'Campur & peletisasi', m: '55 : 40 : 5', d: 'Padukan 55% biochar, 40% zeolit aktif, dan 5% perekat pati tapioka atau kitosan encer (dilarutkan dalam cuka makan 1–2%).' },
+        en: { t: 'Blend & pelletize', m: '55 : 40 : 5', d: 'Combine 55% biochar, 40% activated zeolite, and 5% tapioca binder or thin chitosan coat (dissolved in 1–2% vinegar).' } },
+      { id: { t: 'Muat ke bak filter', m: '3 lapis modular', d: 'Kemas ke kantong jaring berurutan di bak filter setelah pintu air. Bila jenuh, keringkan dan kelola bersama DLH, jangan dibuang ke sawah.' },
+        en: { t: 'Load filter tank', m: '3 modular layers', d: 'Pack mesh bags inside the downstream filter bay. Once spent, dry and hand over via DLH rather than dumping on fields.' } },
+    ],
+  },
+  lab: {
+    label: { id: 'Jalur Lab (Sekam → Zeolit Sintetis)', en: 'Lab Route (Husk → Synthetic Zeolite)' },
+    note: {
+      id: 'Jalur riset laboratorium kampus jika ingin mengekstrak silika sekam padi menjadi zeolit sintetis (mis. Zeolit A atau NaY). Memakai basa/asam sehingga limbah cucian wajib dinetralkan di lab, tidak dikerjakan di desa.',
+      en: 'Campus lab route for turning rice-husk silica into synthetic zeolite (e.g. Zeolite A or NaY). Uses alkaline/acid reagents, so rinse water must be neutralized inside the lab rather than outdoors.',
+    },
+    steps: [
+      { id: { t: 'Abu sekam (RHA)', m: '550–650 °C', d: 'Kalsinasi terkendali menghilangkan karbon sehingga tersisa abu sekam padi berkadar SiO₂ amorf tinggi.' },
+        en: { t: 'Rice husk ash', m: '550–650 °C', d: 'Controlled calcination burns off carbon, leaving amorphous silica-rich rice husk ash.' } },
+      { id: { t: 'Ekstraksi silika', m: 'NaOH → Na₂SiO₃', d: 'Abu dilarutkan dalam larutan basa NaOH hangat membentuk natrium silikat (sumber silika cair).' },
+        en: { t: 'Silica extraction', m: 'NaOH → Na₂SiO₃', d: 'Warm NaOH dissolves the ash into liquid sodium silicate solution.' } },
+      { id: { t: 'Campur alumina', m: 'Rasio Si / Al', d: 'Tambahkan sumber alumina (mis. NaAlO₂) sesuai rasio Si/Al target kerangka zeolit sambil diaduk rata.' },
+        en: { t: 'Add alumina', m: 'Si / Al ratio', d: 'Blend an alumina precursor (e.g. NaAlO₂) to match the target zeolite framework ratio.' } },
+      { id: { t: 'Hidrotermal & cuci', m: 'Kristalisasi', d: 'Pemanasan tertutup menumbuhkan kristal zeolit sintetis, lalu dicuci sampai pH netral dan limbahnya dinetralkan di lab.' },
+        en: { t: 'Hydrothermal wash', m: 'Crystallization', d: 'Sealed heating grows synthetic zeolite crystals; wash to neutral pH and treat rinse waste in the lab.' } },
+      { id: { t: 'Uji & gabung filter', m: 'FTIR / UV-Vis / SSA', d: 'Karakterisasi kapasitas serap Pb, Cr, dan zat warna di lab UPI, lalu gunakan sebagai pembanding atau upgrade lapisan zeolit bak filter.' },
+        en: { t: 'Test & load filter', m: 'FTIR / UV-Vis / AAS', d: 'Measure Pb, Cr, and dye uptake at UPI labs before benchmarking or upgrading the middle filter layer.' } },
+    ],
+  },
+};
+
+function renderHuskPage() {
+  const el = document.getElementById('pageHusk');
+  const route = HUSK_ROUTES[state.huskRoute];
+  const stepIdx = Math.min(route.steps.length - 1, state.huskStep);
+  const cur = route.steps[stepIdx][state.lang];
+
+  const huskKg = state.huskInputKg;
+  const bioKg = Math.round(huskKg * 0.32);
+  const compKg = Math.round(bioKg / 0.55);
+  const zeoKg = Math.round(compKg * 0.40);
+  const chiKg = Math.round(compKg * 0.05);
+  const bags = Math.max(1, Math.round(compKg / 10));
+  const haCov = (compKg / 2500).toFixed(2).replace('.', isEn() ? '.' : ',');
+
+  el.innerHTML = `
+    <div class="editorial-wrap">
+      <h2 class="ed-title" style="margin-bottom:8px">${isEn() ? 'From rice husk to filter tank' : 'Pengolahan sekam padi ke bak filter'}</h2>
+      <p class="ed-lead" style="margin-bottom:16px">${route.note[state.lang]}</p>
+
+      <div class="route-switch">
+        <button class="route-btn ${state.huskRoute === 'village' ? 'active' : ''}" data-route="village">${HUSK_ROUTES.village.label[state.lang]}</button>
+        <button class="route-btn ${state.huskRoute === 'lab' ? 'active' : ''}" data-route="lab">${HUSK_ROUTES.lab.label[state.lang]}</button>
+      </div>
+
+      <div class="ed-card">
+        <div class="pipe-strip">
+          ${route.steps.map((s, i) => `
+            <button class="pipe-node ${i === stepIdx ? 'active' : ''}" data-hstep="${i}">
+              <div class="pipe-num">${isEn() ? 'Step' : 'Tahap'} ${i + 1}</div>
+              <div class="pipe-title">${s[state.lang].t}</div>
+              <div class="pipe-meta">${s[state.lang].m}</div>
+            </button>`).join('')}
+        </div>
+        <div class="pipe-detail">
+          <strong>${stepIdx + 1}. ${cur.t} (${cur.m}):</strong> ${cur.d}
+        </div>
+      </div>
+
+      <div class="ed-card">
+        <h2>${isEn() ? 'Cross-section inside the filter tank' : 'Penampang 3 lapis di dalam bak filter'}</h2>
+        <p>${isEn() ? 'Filtered irrigation water flows left to right through three modular mesh bags after passing the Smart AutoGate.' : 'Air irigasi melewati tiga kantong jaring berurutan dari kiri ke kanan setelah melewati pintu air otomatis.'}</p>
+        <div class="filter-svg-box">
+          <svg viewBox="0 0 800 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Penampang bak filter Biochar Zeolit Kitosan">
+            <rect x="20" y="68" width="90" height="44" fill="#c78b84" opacity="0.65" />
+            <text x="65" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#6b221e" font-family="Space Grotesk, sans-serif">${isEn() ? 'Inlet' : 'Air masuk'}</text>
+            <polygon points="110,90 96,81 96,99" fill="#6b221e" />
+
+            <!-- Tank outline -->
+            <rect x="115" y="24" width="560" height="126" rx="10" fill="#fffdf8" stroke="#5c4033" stroke-width="3" />
+            <!-- Layer 1 Biochar -->
+            <rect x="128" y="36" width="174" height="102" rx="6" fill="#2e2723" />
+            <text x="215" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#f5efe6" font-family="Space Grotesk, sans-serif">1. Biochar (55%)</text>
+            <text x="215" y="95" text-anchor="middle" font-size="10.5" fill="#d8cbb8" font-family="Plus Jakarta Sans, sans-serif">${isEn() ? 'SiO₂ + carbon pores' : 'SiO₂ + pori karbon'}</text>
+            <text x="215" y="112" text-anchor="middle" font-size="10" fill="#c5b49c" font-family="Plus Jakarta Sans, sans-serif">${isEn() ? 'Reduces Cr(VI) & dye' : 'Reduksi Cr(VI) & warna'}</text>
+            <!-- Layer 2 Zeolite -->
+            <rect x="308" y="36" width="174" height="102" rx="6" fill="#9ea58e" />
+            <text x="395" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#242e1f" font-family="Space Grotesk, sans-serif">2. ${isEn() ? 'Zeolite' : 'Zeolit'} (40%)</text>
+            <text x="395" y="95" text-anchor="middle" font-size="10.5" fill="#2b3626" font-family="Plus Jakarta Sans, sans-serif">${isEn() ? 'Natural / lab zeolite (−)' : 'Zeolit alam / lab (−)'}</text>
+            <text x="395" y="112" text-anchor="middle" font-size="10" fill="#2b3626" font-family="Plus Jakarta Sans, sans-serif">${isEn() ? 'Captures Pb²⁺, Cr³⁺' : 'Tangkap Pb²⁺, Cr³⁺'}</text>
+            <!-- Layer 3 Chitosan -->
+            <rect x="488" y="36" width="174" height="102" rx="6" fill="#c3915d" />
+            <text x="575" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#2b1e12" font-family="Space Grotesk, sans-serif">3. ${isEn() ? 'Chitosan' : 'Kitosan'} (5%)</text>
+            <text x="575" y="95" text-anchor="middle" font-size="10.5" fill="#3b2817" font-family="Plus Jakarta Sans, sans-serif">${isEn() ? '−NH₃⁺ surface (+)' : 'Lapisan −NH₃⁺ (+)'}</text>
+            <text x="575" y="112" text-anchor="middle" font-size="10" fill="#3b2817" font-family="Plus Jakarta Sans, sans-serif">${isEn() ? 'Azo/reactive dye (−)' : 'Warna azo/reaktif (−)'}</text>
+
+            <rect x="675" y="68" width="102" height="44" fill="#b7cfc8" opacity="0.78" />
+            <polygon points="782,90 766,81 766,99" fill="#3b5e55" />
+            <text x="726" y="56" text-anchor="middle" font-size="11" font-weight="700" fill="#3a4f31" font-family="Space Grotesk, sans-serif">${isEn() ? 'To ditch' : 'Ke saluran'}</text>
+          </svg>
+        </div>
+        <div class="cta-row" style="margin:12px 0 0">
+          <button class="btn-moss" id="huskJump3d">${isEn() ? 'Inspect Filter in 3D' : 'Lihat Bak Filter di 3D'}</button>
+        </div>
+      </div>
+
+      <div class="ed-card">
+        <h2>${isEn() ? 'Quick batch calculator (village route)' : 'Kalkulator olahan sekam (jalur desa)'}</h2>
+        <div class="slider-card" style="margin-bottom:0">
+          <div class="slider-head">
+            <span>${isEn() ? 'Dry rice husk input' : 'Sekam padi kering masuk'}</span>
+            <span class="mono"><strong>${huskKg.toLocaleString('id-ID')} kg</strong></span>
+          </div>
+          <input type="range" id="huskSlider" min="100" max="5000" step="100" value="${huskKg}" style="width:100%;accent-color:var(--brown)" />
+        </div>
+        <div class="husk-calc-grid">
+          <div class="husk-stat"><span>${isEn() ? 'Biochar (~32%)' : 'Biochar (~32%)'}</span><strong>${bioKg.toLocaleString('id-ID')} kg</strong></div>
+          <div class="husk-stat"><span>${isEn() ? 'Zeolite needed' : 'Zeolit perlu'}</span><strong>${zeoKg.toLocaleString('id-ID')} kg</strong></div>
+          <div class="husk-stat"><span>${isEn() ? 'Chitosan/binder' : 'Kitosan/tapioka'}</span><strong>${chiKg.toLocaleString('id-ID')} kg</strong></div>
+          <div class="husk-stat"><span>${isEn() ? 'Total composite' : 'Total komposit'}</span><strong>${compKg.toLocaleString('id-ID')} kg</strong></div>
+          <div class="husk-stat"><span>${isEn() ? '10 kg bags / plot' : 'Kantong 10 kg / ha'}</span><strong>${bags} · ${haCov} ha</strong></div>
+        </div>
+        <div class="callout danger" style="margin:12px 0 0">
+          ${isEn()
+            ? 'Spent filter safety: dry metal-loaded bags for stabilization or DLH-managed disposal. Never dump them back onto paddy soil.'
+            : 'Filter jenuh tidak boleh dibuang kembali ke sawah. Keringkan lalu kelola lewat stabilisasi atau mitra DLH.'}
+        </div>
+      </div>
+    </div>`;
+
+  el.querySelectorAll('[data-route]').forEach((b) => {
+    b.onclick = () => { state.huskRoute = b.dataset.route; state.huskStep = 0; renderHuskPage(); };
+  });
+  el.querySelectorAll('[data-hstep]').forEach((b) => {
+    b.onclick = () => { state.huskStep = Number(b.dataset.hstep); renderHuskPage(); };
+  });
+  el.querySelector('#huskSlider').oninput = (e) => {
+    state.huskInputKg = Number(e.target.value);
+    renderHuskPage();
+  };
+  el.querySelector('#huskJump3d').onclick = () => {
+    scene.setXray(true);
+    document.getElementById('btnXray').classList.add('active');
+    updateViewportBadges();
+    showView('workbench', 'filter');
+  };
 }
 
 // ======================== FLOATING CARDS ========================
@@ -922,6 +1093,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => {
     applyStaticLabels();
     if (state.view === 'intro') renderIntroPage();
     else if (state.view === 'how') renderHowPage();
+    else if (state.view === 'husk') renderHuskPage();
     else { renderTabs(); renderInspector(); }
   };
 });
