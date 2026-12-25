@@ -604,25 +604,6 @@ export class AgroScene3D {
       this.bypassParticles.push(drop);
     }
 
-    // Waterproof conduit cable routed cleanly from the side junction of the sensor bay
-    // along the canal edge into a bottom PG7 gland on the IP65 box directly under the ESP32 PCB
-    // (NOT from the top of the turbidity probe and NOT into the OLED screen!)
-    const cableCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-1.99, 0.36, 0.86),
-      new THREE.Vector3(-2.16, 0.42, 0.78),
-      new THREE.Vector3(-2.16, 0.92, 0.64),
-      new THREE.Vector3(-2.16, 0.94, -0.64),
-      new THREE.Vector3(-1.90, 0.92, -0.98),
-      new THREE.Vector3(-1.28, isV2 ? 0.76 : 1.14, -0.96),
-      new THREE.Vector3(-1.28, isV2 ? 0.98 : 1.38, -0.94),
-    ]);
-    const cable = new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 32, 0.022, 8, false), darkPvcMat);
-    const glandSensor = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.08, 12), chromeMat);
-    glandSensor.rotation.z = Math.PI / 2;
-    glandSensor.position.set(-1.99, 0.36, 0.86);
-    const glandBox = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.08, 12), chromeMat);
-    glandBox.position.set(-1.28, isV2 ? 0.76 : 1.15, -0.96);
-    plumbing.add(cable, glandSensor, glandBox);
     this.root.add(plumbing);
 
     // O02: TCS34725 + white LED
