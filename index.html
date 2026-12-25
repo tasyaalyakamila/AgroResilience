@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AGRO-RESILIENCE — 3D Prototype Workbench &amp; Simulasi Smart AutoGate</title>
+    <title>AGRO-RESILIENCE — Smart AutoGate &amp; Filter Biochar-Zeosilika</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,78 +13,93 @@
   </head>
   <body>
     <div id="app" class="app-shell">
-      <!-- Top Header Banner (inspired by clean CAD workbench) -->
       <header class="topbar">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2.5C12 2.5 6 9 6 14a6 6 0 0 0 12 0c0-5-6-11.5-6-11.5Z" />
-              <path d="M12 19v-7" />
-              <path d="M9.5 14.5 12 12l2.5 2.5" />
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3C12 3 6.5 9.2 6.5 14a5.5 5.5 0 0 0 11 0C17.5 9.2 12 3 12 3Z" />
+              <path d="M12 18.5v-6.5" />
             </svg>
           </div>
           <div class="brand-text">
             <div class="brand-title-row">
               <h1>AGRO-RESILIENCE</h1>
-              <span class="badge-pill">Pilmapres 2026 · SDG 2 &amp; 12</span>
+              <span class="badge-pill">SDG 2 &amp; 12</span>
             </div>
-            <p class="brand-sub">Smart AutoGate IoT · Biochar-Zeosilika · Simulasi 3D &amp; Web App Petani</p>
+            <p class="brand-sub" id="brandSub">Smart AutoGate dan Filter Biochar-Zeosilika · Rancaekek</p>
           </div>
         </div>
 
-        <nav class="header-switchers" aria-label="Mode utama dan versi perangkat">
-          <div class="segmented" role="tablist" aria-label="Pilih mode tampilan">
-            <button class="seg-btn active" data-mode="workbench" id="btnModeWorkbench">3D Alat</button>
-            <button class="seg-btn" data-mode="webapp" id="btnModeWebapp">Simulasi Web</button>
+        <nav class="header-switchers" aria-label="Navigasi utama">
+          <div class="segmented" role="tablist">
+            <button class="seg-btn active" data-view="intro" id="navIntro">Pendahuluan</button>
+            <button class="seg-btn" data-view="how" id="navHow">Cara Kerja</button>
+            <button class="seg-btn" data-view="workbench" id="nav3d">3D Alat</button>
+            <button class="seg-btn" data-view="webapp" id="navSim">Simulasi Web</button>
           </div>
-          <div class="segmented" role="tablist" aria-label="Pilih versi prototipe" id="versionSwitcher">
+          <div class="segmented" role="tablist" id="versionSwitcher" hidden>
             <button class="seg-btn active" data-version="v1" id="btnVerV1">V1 Lapangan</button>
             <button class="seg-btn" data-version="v2" id="btnVerV2">V2 Demo Meja</button>
           </div>
         </nav>
 
         <div class="header-actions">
-          <button class="btn-outline" id="btnBackdrop" title="Ganti latar studio 3D">Studio Terang</button>
-          <button class="btn-icon" id="btnHelp" title="Kontrol &amp; Pintasan Keyboard" aria-label="Bantuan pintasan">?</button>
+          <div class="segmented" role="group" aria-label="Bahasa">
+            <button class="seg-btn active" data-lang="id" id="btnLangId" style="padding:4px 8px;font-size:11px">ID</button>
+            <button class="seg-btn" data-lang="en" id="btnLangEn" style="padding:4px 8px;font-size:11px">EN</button>
+          </div>
+          <button class="btn-outline" id="btnSound" title="Nyalakan suara sungai, hujan, dan pintu air">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M19 5a10 10 0 0 1 0 14" />
+            </svg>
+            <span id="soundLabel">Suara</span>
+          </button>
+          <button class="btn-outline" id="btnBackdrop" hidden>Studio Hangat</button>
+          <button class="btn-icon" id="btnHelp" title="Bantuan" aria-label="Bantuan">?</button>
         </div>
       </header>
 
-      <!-- Main Split Workspace -->
-      <main class="workspace" id="workspaceRoot">
-        <!-- LEFT: 3D Interactive CAD Viewport (always visible in both modes!) -->
-        <section class="viewport-pane" aria-label="Viewport 3D Interaktif Smart AutoGate">
+      <!-- Editorial View: Pendahuluan -->
+      <div class="page-scroll" id="pageIntro"></div>
+
+      <!-- Editorial View: Cara Kerja Alat -->
+      <div class="page-scroll" id="pageHow" hidden></div>
+
+      <!-- Split 3D + Inspector Workspace (shared by 3D Alat & Simulasi Web) -->
+      <main class="workspace" id="workspaceRoot" hidden>
+        <section class="viewport-pane" aria-label="Viewport 3D">
           <div id="canvasHost" class="canvas-host"></div>
 
-          <!-- Top-Left Status Pills -->
           <div class="vp-top-left">
             <div class="vp-status-pill" id="vpStatusPill">
               <span class="dot live-green" id="vpStatusDot"></span>
-              <span id="vpStatusText">V1 · Smart AutoGate · 24 part · AMAN</span>
+              <span id="vpStatusText">V1 · 26 part · AMAN</span>
             </div>
             <div class="vp-sub-row">
               <div class="vp-hidden-pill" id="vpHiddenPill" hidden>
-                <span id="vpHiddenCount">0 part disembunyikan</span>
+                <span id="vpHiddenCount">0</span>
                 <button id="btnShowAll" class="link-btn">Tampilkan semua</button>
               </div>
-              <div class="vp-live-chip" id="vpLiveChip">
-                <span class="mono" id="vpChipMetrics">pH 7,1 · TDS 210 · Skor 0</span>
+              <div class="vp-live-chip">
+                <span class="mono" id="vpChipMetrics">pH 7,1 · TDS 210 · ΔE 4 · Skor 0</span>
               </div>
             </div>
           </div>
 
-          <!-- Top-Right Camera Presets -->
-          <div class="vp-cam-bar" role="toolbar" aria-label="Sudut kamera 3D">
+          <div class="vp-cam-bar" role="toolbar" aria-label="Sudut kamera">
             <button class="cam-btn active" data-cam="iso">Iso</button>
             <button class="cam-btn" data-cam="front">Depan</button>
             <button class="cam-btn" data-cam="side">Samping</button>
             <button class="cam-btn" data-cam="top">Atas</button>
             <button class="cam-btn" data-cam="sensor">Sensor</button>
             <button class="cam-btn" data-cam="filter">Filter</button>
+            <button class="cam-btn" data-cam="paddy">Sawah</button>
           </div>
 
-          <!-- Quick Scenario Simulation Bar (always 1-click accessible!) -->
-          <div class="vp-scenario-bar" role="group" aria-label="Simulasi cepat kondisi air">
-            <span class="scn-label">Uji:</span>
+          <div class="vp-scenario-bar" role="group" aria-label="Uji skenario air">
+            <span class="scn-label" id="scnLabel">Air:</span>
             <button class="scn-btn active" data-scn="normal">Normal</button>
             <button class="scn-btn" data-scn="rain">Hujan</button>
             <button class="scn-btn" data-scn="watch">Waspada</button>
@@ -92,21 +107,20 @@
             <button class="scn-btn" data-scn="black">Hitam</button>
           </div>
 
-          <!-- Bottom-Left Floating Card (Part Inspector OR Rakit 1-8 Stepper) -->
           <div class="vp-floating-card" id="partDetailCard" hidden>
             <div class="fc-head">
               <div>
                 <span class="fc-cat" id="pdCategory">Kategori</span>
                 <h3 id="pdTitle">Nama Part</h3>
               </div>
-              <button class="fc-close" id="btnClosePartCard" aria-label="Tutup detail">×</button>
+              <button class="fc-close" id="btnClosePartCard" aria-label="Tutup">×</button>
             </div>
-            <p class="fc-desc" id="pdDesc">Deskripsi fungsi komponen.</p>
+            <p class="fc-desc" id="pdDesc"></p>
             <div class="fc-grid">
-              <div><span class="fc-k">Dimensi / Zona</span><span class="mono fc-v" id="pdDims">-</span></div>
-              <div><span class="fc-k">Koneksi / Pin</span><span class="mono fc-v" id="pdPin">-</span></div>
-              <div><span class="fc-k">Estimasi Biaya</span><span class="mono fc-v" id="pdPrice">-</span></div>
-              <div><span class="fc-k">ID Mesh</span><span class="mono fc-v" id="pdId">-</span></div>
+              <div><span class="fc-k" id="kDims">Dimensi / Zona</span><span class="mono fc-v" id="pdDims">-</span></div>
+              <div><span class="fc-k" id="kPin">Koneksi / Pin</span><span class="mono fc-v" id="pdPin">-</span></div>
+              <div><span class="fc-k" id="kPrice">Biaya</span><span class="mono fc-v" id="pdPrice">-</span></div>
+              <div><span class="fc-k" id="kMesh">ID Mesh</span><span class="mono fc-v" id="pdId">-</span></div>
             </div>
             <div class="fc-actions">
               <button class="btn-xs" id="btnHideSelected">Sembunyikan</button>
@@ -119,66 +133,50 @@
             <div class="fc-head">
               <div>
                 <span class="fc-cat" id="asmStepBadge">LANGKAH 1 / 8</span>
-                <h3 id="asmStepTitle">Judul Langkah Rakit</h3>
+                <h3 id="asmStepTitle"></h3>
               </div>
-              <button class="fc-close" id="btnExitAssembly" aria-label="Keluar mode rakit">×</button>
+              <button class="fc-close" id="btnExitAssembly" aria-label="Keluar">×</button>
             </div>
-            <p class="fc-desc" id="asmStepDesc">Penjelasan perakitan.</p>
+            <p class="fc-desc" id="asmStepDesc"></p>
             <div class="asm-dots" id="asmDots"></div>
             <div class="fc-actions">
-              <button class="btn-xs" id="btnAsmPrev">← Sebelumnya</button>
-              <button class="btn-xs primary" id="btnAsmNext">Berikutnya →</button>
+              <button class="btn-xs" id="btnAsmPrev">Sebelumnya</button>
+              <button class="btn-xs primary" id="btnAsmNext">Berikutnya</button>
               <button class="btn-xs" id="btnAsmExit">Keluar</button>
             </div>
           </div>
 
-          <!-- Bottom-Center Floating Dock -->
           <div class="vp-dock" role="toolbar" aria-label="Kontrol model 3D">
             <label class="dock-slider">
-              <span>Exploded</span>
+              <span id="lblExplode">Exploded</span>
               <input type="range" id="explodeRange" min="0" max="100" value="0" />
               <span class="mono dock-pct" id="explodePct">0%</span>
             </label>
             <div class="dock-sep"></div>
             <button class="dock-btn" id="btnXray">Lepas Casing</button>
             <button class="dock-btn active" id="btnWater">Air</button>
+            <button class="dock-btn active" id="btnDebris">Sampah</button>
+            <button class="dock-btn" id="btnClearDebris" title="Bersihkan tumpukan sampah di trash rack">Bersihkan</button>
             <button class="dock-btn" id="btnAssembly">Rakit 1–8</button>
             <button class="dock-btn" id="btnRotate">Putar</button>
             <button class="dock-btn" id="btnReset">Reset</button>
           </div>
         </section>
 
-        <!-- RIGHT: Dynamic Inspector Panel (Workbench tabs OR Web App MVP tabs) -->
-        <aside class="inspector-pane" aria-label="Panel Inspektor Teknis &amp; Simulasi Web">
+        <aside class="inspector-pane" aria-label="Panel Teknis dan Simulasi">
           <div class="tab-bar" id="inspectorTabs"></div>
           <div class="tab-body" id="inspectorBody"></div>
         </aside>
       </main>
     </div>
 
-    <!-- Help / Keyboard Shortcuts Modal -->
     <div class="modal-backdrop" id="helpModal" hidden>
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
         <div class="modal-head">
-          <h2 id="helpTitle">Kontrol 3D &amp; Pintasan Keyboard</h2>
-          <button class="fc-close" id="btnCloseHelp" aria-label="Tutup bantuan">×</button>
+          <h2 id="helpTitle">Kontrol 3D dan Pintasan</h2>
+          <button class="fc-close" id="btnCloseHelp" aria-label="Tutup">×</button>
         </div>
-        <div class="modal-body">
-          <div class="shortcut-grid">
-            <div class="sc-row"><span class="kbd">Drag Kiri</span><span>Putar kamera (orbit 3D)</span></div>
-            <div class="sc-row"><span class="kbd">Scroll / Pinch</span><span>Perbesar / perkecil (zoom)</span></div>
-            <div class="sc-row"><span class="kbd">Drag Kanan</span><span>Geser posisi (pan)</span></div>
-            <div class="sc-row"><span class="kbd">Klik Part</span><span>Fokus &amp; buka kartu detail</span></div>
-            <div class="sc-row"><span class="kbd">E</span><span>Toggle Exploded (0% ↔ 75%)</span></div>
-            <div class="sc-row"><span class="kbd">X</span><span>Lepas Casing (mode X-Ray)</span></div>
-            <div class="sc-row"><span class="kbd">A</span><span>Toggle aliran air simulasi</span></div>
-            <div class="sc-row"><span class="kbd">R</span><span>Reset kamera &amp; part</span></div>
-            <div class="sc-row"><span class="kbd">Esc</span><span>Tutup modal / batal pilih</span></div>
-          </div>
-          <div class="callout info" style="margin-top: 12px;">
-            <strong>Tip Demo Juri Pilmapres:</strong> Klik tombol <strong>Limbah Azo</strong> di bar bawah viewport 3D sambil membuka tab <strong>Simulasi Web → Monitor Live</strong> untuk menunjukkan pintu menutup otomatis dalam ≤15 detik, sementara tombol <strong>Hujan Lumpur</strong> membuktikan alat tidak salah tutup!
-          </div>
-        </div>
+        <div class="modal-body" id="helpBody"></div>
       </div>
     </div>
 

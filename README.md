@@ -1,43 +1,31 @@
-# AGRO-RESILIENCE — 3D Prototype Workbench & Simulasi Smart AutoGate
+# AGRO-RESILIENCE — 3D Prototype & Web Simulation
 
-Web simulasi interaktif 3D (**Three.js + Vite**) dan purwarupa **Web App MVP** untuk naskah Gagasan Kreatif (GK) **Pilmapres Program Sarjana 2026** — *AGRO-RESILIENCE: Strategi Terpadu Pemulihan Sawah Tercemar Limbah Tekstil Melalui Komposit Biochar-Zeosilika dan Smart AutoGate Berbasis IoT di Rancaekek*.
+Interactive 3D hardware prototype and web simulation for the **Pilmapres 2026** concept paper *AGRO-RESILIENCE* (Rancaekek textile wastewater mitigation using a **Biochar-Zeosilica** filter and solar **Smart AutoGate**).
 
-- **Fokus SDGs:** **SDG 2** (Tanpa Kelaparan) & **SDG 12** (Konsumsi dan Produksi yang Bertanggung Jawab)
-- **Skala Pilot Realistis:** Demplot `0,5 ha` (`0,25 ha` perlakuan + `0,25 ha` kontrol), `7 bulan`, anggaran `Rp27.000.000`
-- **Teknologi:** `ESP32` · `TCS34725` (sensor warna ruang gelap) · `pH-4502C` · `TDS` · `Turbidity` · `Biochar-Zeosilika + Kitosan (55:40:5)`
+- **SDG focus:** SDG 2 (Zero Hunger) and SDG 12 (Responsible Consumption and Production)
+- **Pilot scope:** 0.5 ha test plot (0.25 ha treated, 0.25 ha control), 7 months, Rp27,000,000 budget
+- **Languages:** Bahasa Indonesia and English (`ID | EN`), plus Sundanese (`SU`) inside the farmer guide
 
-## Fitur Utama
+## Sections
+1. **Pendahuluan / Overview** — Rancaekek context, why the pilot was scaled down from 50 ha to 0.5 ha, and comparison against single-method options.
+2. **Cara Kerja / How It Works** — Step-by-step path from the upstream trash rack, dark optical bay (`TCS34725`), risk scoring, filter layers (`55%` biochar, `40%` zeolite, `5%` chitosan), and the extended carrier channel feeding the paddy plot.
+3. **3D Alat / 3D Model** — `V1 Lapangan` and `V2 Demo Meja` with floating river debris piling against the trash rack, extended carrier ditch and splitter box, rain streaks in `Hujan` mode, `Exploded`, `Lepas Casing`, `Rakit 1–8`, pinout table, chemistry model, and BOM.
+4. **Simulasi Web / Web Simulation** — Live dashboard synced with the 3D gate, manual sliders, PIN `1234` override, trend chart, CSV export for DLH, composite calculator, and farmer guide.
 
-### 1. Mode `3D Alat` (`V1 Lapangan` & `V2 Demo Meja`)
-- Viewport 3D interaktif dengan preset kamera (`Iso`, `Depan`, `Samping`, `Atas`, `Sensor`, `Filter`)
-- Pilihan latar studio (`Studio Terang`, `Lab Gelap`, `Blueprint`)
-- Kontrol **`Exploded` (`0–100%`)**, **`Lepas Casing` (X-Ray)**, **`Air`**, **`Rakit 1–8`**, **`Putar`**, **`Reset`**
-- Klik part langsung atau lewat tab `Part`, `Peta Pin` (Zero-Conflict ADC1), `Kimia`, `Rakit & Spek`, dan `BOM`
+## Sound Engine
+Built with the Web Audio API (`src/audio.js`, no external MP3 files): river brook flow, rainfall patter and soft thunder during `Hujan` mode, light breeze, mechanical gate actuator movement, alert tones, and splash on trash rack cleanup. Toggle via **Suara / Sound** in the header.
 
-### 2. Mode `Simulasi Web` (MVP Petani & DLH)
-- **Monitor Live:** status `AMAN / WASPADA / BAHAYA`, kotak warna RGB/HEX `TCS34725`, slider bebas, dan acuan **PermenLHK P.16/2019**
-- **Uji Skenario Cepat:** `Normal`, `Hujan` (tidak salah tutup!), `Waspada`, `Azo`, `Hitam` — tersinkronisasi langsung dengan pintu air & aliran air 3D
-- **Kontrol & Log DLH:** preview alert Telegram, override manual (PIN demo: `1234`), grafik tren, log *midnight dumping* + **ekspor CSV**
-- **Lab Filter (`Tim 3 Pemain`):** simulasi rasio `Biochar : Zeolit : Kitosan` (menunjukkan mengapa zeolit murni menolak zat warna anionik azo/reaktif)
-- **Kalkulator Komposit:** neraca massa otomatis sekam padi → biochar (`~32%`) → zeolit → kitosan + estimasi biaya
-- **Panduan Tani & Beras Sehat:** toggle **Bahasa Indonesia / Basa Sunda**
-
-> *Catatan kejujuran ilmiah:* angka efektivitas adsorpsi pada tab `Lab Filter` merupakan model konseptual edukatif untuk menjelaskan mekanisme permukaan material, bukan hasil uji laboratorium final.
-
-## Menjalankan Secara Lokal
+## Run Locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build produksi (`dist/`):
+Build for deployment:
 
 ```bash
 npm run build
 ```
 
-## Deploy Publik Gratis
-
-- **Vercel:** hubungkan repo GitHub ini → framework preset `Vite` → build command `npm run build` → output directory `dist`.
-- **GitHub Pages / Netlify:** dapat menggunakan output `dist/` langsung (`base: './'` sudah aktif di `vite.config.js`).
+Deploy `dist/` to Vercel, Netlify, or GitHub Pages (`base: './'` is set in `vite.config.js`).
