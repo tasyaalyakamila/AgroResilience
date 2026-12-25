@@ -1,19 +1,18 @@
-# AGRO-RESILIENCE — 3D Prototype & Web Simulation
+# AgroResilience
 
-Interactive 3D hardware prototype and web simulation for the **Pilmapres 2026** concept paper *AGRO-RESILIENCE* (Rancaekek textile wastewater mitigation using a **Biochar-Zeosilica** filter and solar **Smart AutoGate**).
+Interactive 3D prototype and farmer phone simulation for textile wastewater mitigation along the Cikijing River in Rancaekek, West Java.
 
-- **SDG focus:** SDG 2 (Zero Hunger) and SDG 12 (Responsible Consumption and Production)
-- **Pilot scope:** 0.5 ha test plot (0.25 ha treated, 0.25 ha control), 7 months, Rp27,000,000 budget
-- **Languages:** Bahasa Indonesia and English (`ID | EN`), plus Sundanese (`SU`) inside the farmer guide
+## Live Demo
+Deployed from `main` via GitHub Actions (`.github/workflows/deploy.yml`).
+In GitHub: open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 
-## Sections
-1. **Pendahuluan / Overview** — Rancaekek context, why the pilot was scaled down from 50 ha to 0.5 ha, and comparison against single-method options.
-2. **Cara Kerja / How It Works** — Step-by-step path from the upstream trash rack, dark optical bay (`TCS34725`), risk scoring, filter layers (`55%` biochar, `40%` zeolite, `5%` chitosan), and the extended carrier channel feeding the paddy plot.
-3. **3D Alat / 3D Model** — `V1 Lapangan` and `V2 Demo Meja` with floating river debris piling against the trash rack, extended carrier ditch and splitter box, rain streaks in `Hujan` mode, `Exploded`, `Lepas Casing`, `Rakit 1–8`, pinout table, chemistry model, and BOM.
-4. **Simulasi Web / Web Simulation** — Live dashboard synced with the 3D gate, manual sliders, PIN `1234` override, trend chart, CSV export for DLH, composite calculator, and farmer guide.
-
-## Sound Engine
-Built with the Web Audio API (`src/audio.js`, no external MP3 files): river brook flow, rainfall patter and soft thunder during `Hujan` mode, light breeze, mechanical gate actuator movement, alert tones, and splash on trash rack cleanup. Toggle via **Suara / Sound** in the header.
+## Features
+- **Pendahuluan / Overview:** Schematic clickable map of the >1,200 ha affected Rancaekek area, area scale bars (`>1,200 ha`, `50 ha`, `0.5 ha`), yield comparison (`6 t/ha` vs `2–3.5 t/ha`), and method comparison table.
+- **Cara Kerja / How It Works:** Concise 5-step flow with jump-to-3D buttons plus an interactive material toggle (`Biochar`, `Zeolite`, `Chitosan`) showing which pollutants get caught or pass through.
+- **3D Alat / 3D Model (`V1 Lapangan` & `V2 Demo Meja`):** Screened trash rack with drifting debris (`Sampah` / `Bersihkan`), bypass sampling bay connected directly to the river with PVC pipes, ball valves, live colored sample water, and conduit cable to the IP65 ESP32 box, 3-layer filter (`55:40:5`), extended carrier channel with concrete splitter box, dual `0.5 ha` plots, rain streaks in `Hujan` mode, `Exploded`, `Lepas Casing`, and `Rakit 1–8`.
+- **Simulasi Web / Web Simulation:** Smartphone mockup representing the farmer app (`Monitor`, `Log`, `Filter`, `Hitung`, `Panduan`) synced live with the 3D gate, manual sliders, PIN `1234` override, trend chart, CSV export, and composite calculator.
+- **Audio Engine (`src/audio.js`):** Offline Web Audio API river flow, rain patter, light breeze, gate motor sound, trash-rack splash, and active-piezo buzzer loop (`~2.38 kHz`) during `BAHAYA` / `DANGER`.
+- **Languages:** `ID | EN` across the app, plus Sundanese (`SU`) inside the farmer guide.
 
 ## Run Locally
 
@@ -22,10 +21,8 @@ npm install
 npm run dev
 ```
 
-Build for deployment:
+Build production bundle (`dist/`):
 
 ```bash
 npm run build
 ```
-
-Deploy `dist/` to Vercel, Netlify, or GitHub Pages (`base: './'` is set in `vite.config.js`).
