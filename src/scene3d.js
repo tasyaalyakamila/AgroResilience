@@ -15,7 +15,7 @@ const CAM_PRESETS = {
     front: { pos: [0.45, 1.85, 11.4], target: [0.45, 0.45, 0.0] },
     side: { pos: [-7.8, 2.35, 1.8], target: [-0.8, 0.45, 0.0] },
     top: { pos: [0.55, 11.4, 0.8], target: [0.55, 0.15, 0.0] },
-    sensor: { pos: [-2.75, 1.55, 3.35], target: [-1.52, 0.36, 0.85] },
+    sensor: { pos: [-2.55, 1.88, 2.38], target: [-1.55, 0.30, 0.62] },
     filter: { pos: [1.55, 1.9, 3.7], target: [0.86, 0.35, 0.0] },
     paddy: { pos: [5.2, 2.9, 4.4], target: [4.25, 0.15, 0.0] },
   },
@@ -109,6 +109,9 @@ export class AgroScene3D {
     this.raycastMeshes = [];
     this.debrisItems = [];
     this.rainDrops = [];
+    this.bypassParticles = [];
+    this.bypassCurve = null;
+    this.waterBypassMesh = null;
     this.camAnim = null;
     this.clock = new THREE.Clock();
 
@@ -209,6 +212,9 @@ export class AgroScene3D {
     this.partGroups.clear();
     this.raycastMeshes = [];
     this.waterParticles = [];
+    this.bypassParticles = [];
+    this.bypassCurve = null;
+    this.waterBypassMesh = null;
     this.debrisItems = [];
     this.rainDrops = [];
     this.gateDoorMesh = null;
@@ -541,26 +547,27 @@ export class AgroScene3D {
 
     // Physical bypass plumbing (ALWAYS visible, even when Lepas Casing hides optical_shell!)
     const plumbing = new THREE.Group();
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x6c757d, roughness: 0.45, metalness: 0.2 });
+    // Translucent polycarbonate pipes so the flowing sample droplets inside stay clearly visible
+    const pipeMat = new THREE.MeshPhysicalMaterial({ color: 0xb5bcc2, transparent: true, opacity: 0.38, roughness: 0.14, metalness: 0.1, side: THREE.DoubleSide });
     const valveMat = new THREE.MeshStandardMaterial({ color: 0x2b6285, roughness: 0.4 });
+    this.waterBypassMat = new THREE.MeshPhysicalMaterial({ color: this.waterColorIn, transparent: true, opacity: 0.36, roughness: 0.14 });
     const mkBypassPipe = (px, py, isInlet) => {
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.56, 14), pipeMat);
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.56, 14), pipeMat);
       pipe.rotation.x = Math.PI / 2;
-      pipe.position.set(px, py, 0.62);
-      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.05, 14), ironMat);
+      pipe.position.set(px, py, 0.60);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.05, 14), ironMat);
       collar.rotation.x = Math.PI / 2;
-      collar.position.set(px, py, 0.68);
+      collar.position.set(px, py, 0.67);
       const valve = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.05), valveMat);
       valve.position.set(px, py + 0.075, 0.74);
-      const coreWater = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.58, 10), this.waterInMat);
+      const coreWater = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.56, 10), this.waterBypassMat);
       coreWater.rotation.x = Math.PI / 2;
-      coreWater.position.set(px, py, 0.62);
+      coreWater.position.set(px, py, 0.60);
       coreWater.userData.noShadow = true;
-      // Intake strainer tip inside the river channel
       if (isInlet) {
-        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.08, 12), chromeMat);
+        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 12), chromeMat);
         tip.rotation.x = Math.PI / 2;
-        tip.position.set(px, py, 0.34);
+        tip.position.set(px, py, 0.32);
         plumbing.add(tip);
       }
       plumbing.add(pipe, collar, valve, coreWater);
@@ -568,11 +575,34 @@ export class AgroScene3D {
     mkBypassPipe(-1.92, 0.31, true);   // Inlet pipe from Cikijing River (under water surface!)
     mkBypassPipe(-1.18, 0.25, false);  // Return pipe back to river
 
-    // Live water volume inside the bypass chamber (changes color with river scenario!)
-    this.waterBypassMesh = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.24, 0.30), this.waterInMat);
+    // Live translucent water volume inside the bypass chamber (so flowing sample droplets pop clearly!)
+    this.waterBypassMesh = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.24, 0.30), this.waterBypassMat);
     this.waterBypassMesh.position.set(-1.55, 0.29, 0.86);
     this.waterBypassMesh.userData.noShadow = true;
     plumbing.add(this.waterBypassMesh);
+
+    // Animated droplets flowing: river → inlet pipe → sensor bay (past 4 probes) → outlet pipe → river
+    this.bypassCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.92, 0.33, 0.16),
+      new THREE.Vector3(-1.92, 0.31, 0.56),
+      new THREE.Vector3(-1.92, 0.30, 0.86),
+      new THREE.Vector3(-1.72, 0.28, 0.90),
+      new THREE.Vector3(-1.55, 0.31, 0.82),
+      new THREE.Vector3(-1.35, 0.27, 0.90),
+      new THREE.Vector3(-1.18, 0.26, 0.86),
+      new THREE.Vector3(-1.18, 0.25, 0.54),
+      new THREE.Vector3(-1.18, 0.25, 0.16),
+    ]);
+    const bpDropGeo = new THREE.SphereGeometry(0.036, 8, 8);
+    this.bypassParticles = [];
+    for (let i = 0; i < 26; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: this.waterColorIn });
+      const drop = new THREE.Mesh(bpDropGeo, mat);
+      drop.userData.u = i / 26;
+      drop.userData.speed = 0.24 + (i % 4) * 0.025;
+      plumbing.add(drop);
+      this.bypassParticles.push(drop);
+    }
 
     // Waterproof conduit cable connecting sensor bay up to the IP65 control box
     const cableCurve = new THREE.CatmullRomCurve3([
@@ -774,6 +804,7 @@ export class AgroScene3D {
     this.waterOutMesh.visible = on;
     if (this.waterBypassMesh) this.waterBypassMesh.visible = on;
     this.waterParticles.forEach((p) => { p.visible = on; });
+    this.bypassParticles.forEach((p) => { p.visible = on; });
   }
 
   setDebrisVisible(on) {
@@ -888,6 +919,7 @@ export class AgroScene3D {
     this.waterColorOut.copy(this.waterColorIn).lerp(clean, Math.max(0.15, Math.min(0.95, filterEfficiency)));
 
     if (this.waterInMat) this.waterInMat.color.copy(this.waterColorIn);
+    if (this.waterBypassMat) this.waterBypassMat.color.copy(this.waterColorIn);
     if (this.waterOutMat) this.waterOutMat.color.copy(this.waterColorOut);
 
     this.rainDrops.forEach((d) => { d.visible = scenario === 'rain'; });
@@ -995,6 +1027,17 @@ export class AgroScene3D {
         }
         p.material.color.copy(p.position.x > 1.05 ? this.waterColorOut : this.waterColorIn);
       });
+
+      // Continuous upstream bypass loop (stays flowing even when main gate closes so ESP32 detects when river clears!)
+      if (this.bypassCurve && this.bypassParticles.length) {
+        const boost = this.scenario === 'rain' ? 1.5 : 1.0;
+        this.bypassParticles.forEach((d) => {
+          d.userData.u = (d.userData.u + d.userData.speed * boost * dt) % 1;
+          this.bypassCurve.getPointAt(d.userData.u, d.position);
+          d.position.y += Math.sin(t * 5 + d.userData.u * 18) * 0.014;
+          d.material.color.copy(this.waterColorIn).offsetHSL(0, 0.08, 0.08);
+        });
+      }
     }
 
     // Rain fall animation
