@@ -502,6 +502,20 @@ function renderHowPage() {
             ? '<strong>Wired vs. wireless sensors?</strong> Wired probes avoid a second ESP32, battery, and radio link—cheaper and steadier when the sensor bay sits 1–2 m from the gate. Go wireless (ESP-NOW or LoRa) when placing a probe 50–200 m upstream for earlier warnings.'
             : '<strong>Kabel atau nirkabel?</strong> Jika ruang sensor hanya berjarak 1–2 m dari pintu air, kabel tersembunyi lebih murah dan tahan badai karena tidak butuh ESP32, baterai, atau panel surya kedua. Opsi nirkabel (ESP-NOW / LoRa) cocok bila sensor diletakkan 50–200 m di hulu agar peringatan datang lebih cepat.'}
         </div>
+        <div class="faq-grid">
+          <div class="faq-box">
+            <h3>${isEn() ? 'What about big rivers like Citarum?' : 'Bagaimana jika diterapkan di Sungai Citarum?'}</h3>
+            <p>${isEn()
+              ? 'Smart AutoGate does not dam the Citarum or the full Cikijing River. It installs on tertiary irrigation intake gates (0.5–1.5 m wide) or retrofits existing manual screw gates. At basin scale, wireless LoRa/4G warning nodes along the main bank alert downstream gates early—complementing official KLHK ONLIMO stations. Permanent sites require BBWS Citarum / Dinas SDA permits and can scale via Dana Desa, APBD, or CSR.'
+              : 'Smart AutoGate tidak membendung Sungai Citarum atau badan penuh Cikijing. Alat dipasang pada pintu sadap tersier (lebar ±0,5–1,5 m) atau retrofit pintu ulir manual yang sudah ada. Untuk skala DAS Citarum, jaringan node LoRa/4G di tepi sungai utama mengirim peringatan dini ke pintu desa di hilir sebagai pelengkap stasiun ONLIMO KLHK. Pemasangan permanen membutuhkan izin BBWS Citarum / Dinas SDA dan dapat diperluas lewat Dana Desa, APBD, atau CSR.'}</p>
+          </div>
+          <div class="faq-box">
+            <h3>${isEn() ? 'When the gate closes, where does water go?' : 'Saat pintu ditutup, air mengalir ke mana?'}</h3>
+            <p>${isEn()
+              ? 'Wastewater stays in the main river channel instead of entering the field. An overflow spillway routes excess rainwater back to the river so embankments do not flood, and the 3-layer filter catches residual water from the 10–15 s confirmation window. Because the bypass pipe sits upstream, sensors keep reading and reopen the gate automatically once score 0–1 holds for 15–30 min (plus manual PIN override). Students and the device never issue fines: digital RGB/pH/TDS logs go to DLH for official inspection and sanctions under PermenLHK P.16/2019 and PP 22/2021.'
+              : 'Air limbah terus mengalir di sungai utama dan tidak masuk ke sawah. Pelimpah (overflow spillway) membuang kelebihan air hujan kembali ke sungai agar tanggul tidak meluap, sementara sisa air selama jeda konfirmasi 10–15 detik ditahan oleh filter 3 lapis. Karena pipa bypass ada di hulu pintu, sensor tetap membaca air dan membuka pintu otomatis setelah skor 0–1 stabil 15–30 menit (tersedia PIN override manual). Alat dan mahasiswa tidak menjatuhkan denda: log RGB/HEX, pH, dan TDS diserahkan ke DLH untuk pemeriksaan dan sanksi resmi sesuai PermenLHK P.16/2019 dan PP 22/2021.'}</p>
+          </div>
+        </div>
         <div class="cta-row" style="margin:14px 0 0">
           <button class="btn-primary" id="howHusk">${isEn() ? 'Husk to Filter' : 'Pengolahan Sekam'}</button>
           <button class="btn-moss" id="howSim">${d.trySimBtn}</button>
@@ -636,6 +650,20 @@ function renderHuskPage() {
         </div>
         <div class="cta-row" style="margin:12px 0 0">
           <button class="btn-moss" id="huskJump3d">${isEn() ? 'Inspect Filter in 3D' : 'Lihat Bak Filter di 3D'}</button>
+        </div>
+        <div class="faq-grid">
+          <div class="faq-box">
+            <h3>${isEn() ? 'Why does zeolite not wash away?' : 'Kenapa zeolit tidak hanyut terbawa arus?'}</h3>
+            <p>${isEn()
+              ? 'Zeolite is never poured in as loose powder. It is graded into 1–2 mm granules (or starch/chitosan-bonded pellets when using lab-synthesized zeolite powder), packed inside 0.5–0.8 mm mesh cartridge bags held within perforated baffle baskets so water flows through three layers in order without flushing the media downstream.'
+              : 'Zeolit tidak dituang sebagai bubuk lepas. Media memakai granul 1–2 mm (atau pelet berpengikat pati/kitosan jika memakai bubuk zeolit sintetis lab), dikemas dalam kantong jaring (mesh) 0,5–0,8 mm di dalam keranjang bersekat berlubang agar air melewati tiga lapis berurutan tanpa menghanyutkan isi filter.'}</p>
+          </div>
+          <div class="faq-box">
+            <h3>${isEn() ? 'What happens when the filter saturates?' : 'Bagaimana jika filter mulai jenuh atau habis?'}</h3>
+            <p>${isEn()
+              ? 'Filter life lasts longer because the sluice gate already blocks peak dumping surges. When exit color rises or flow slows down, Mitra Cai swaps the mesh bag in ~5 minutes. In the village route, spent bags are dried for controlled stabilization or DLH-assisted disposal (never dumped onto paddy soil); a centralized lab can regenerate ion-exchange zeolite with NaCl solution.'
+              : 'Umur filter lebih panjang karena pintu otomatis sudah menahan gelombang limbah pekat. Saat warna keluar mulai naik atau aliran melambat, kantong jaring diganti dalam ±5 menit. Di jalur desa, kantong jenuh dikeringkan untuk stabilisasi terkendali atau diserahkan lewat mitra DLH (tidak dibuang ke sawah); unit terpusat/lab dapat meregenerasi zeolit dengan larutan NaCl.'}</p>
+          </div>
         </div>
       </div>
 
