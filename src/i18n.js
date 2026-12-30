@@ -14,7 +14,9 @@ export const UI_TEXT = {
     backdrop: { light: 'Studio Hangat', dark: 'Lab Gelap', blueprint: 'Blueprint' },
     cam: { iso: 'Iso', front: 'Depan', side: 'Samping', top: 'Atas', sensor: 'Sensor', filter: 'Filter', paddy: 'Sawah' },
     scnLabel: 'Air:',
-    scnShort: { normal: 'Normal', rain: 'Hujan', watch: 'Waspada', azo: 'Azo', black: 'Hitam' },
+    scnShort: { normal: 'Normal', watch: 'Waspada', azo: 'Azo', black: 'Hitam' },
+    rainOff: 'Hujan',
+    rainOn: 'Hujan: Aktif',
     dock: {
       explode: 'Exploded',
       xray: 'Lepas Casing',
@@ -165,7 +167,9 @@ export const UI_TEXT = {
     backdrop: { light: 'Warm Studio', dark: 'Dark Lab', blueprint: 'Blueprint' },
     cam: { iso: 'Iso', front: 'Front', side: 'Side', top: 'Top', sensor: 'Sensors', filter: 'Filter', paddy: 'Paddy' },
     scnLabel: 'Water:',
-    scnShort: { normal: 'Normal', rain: 'Rain', watch: 'Watch', azo: 'Azo', black: 'Black' },
+    scnShort: { normal: 'Normal', watch: 'Watch', azo: 'Azo', black: 'Black' },
+    rainOff: 'Rain',
+    rainOn: 'Rain: On',
     dock: {
       explode: 'Explode',
       xray: 'Hide Shell',

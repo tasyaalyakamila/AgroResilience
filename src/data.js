@@ -196,16 +196,12 @@ export const ASSEMBLY_STEPS = [
 
 export const SCENARIOS = {
   normal: {
-    id: 'normal', label: 'Normal (Siang Cerah)', labelEn: 'Normal (Clear Day)', time: '10:30 WIB',
+    id: 'normal', label: 'Normal (Siang)', labelEn: 'Normal (Clear)', time: '10:30 WIB',
     pH: 7.1, tds: 210, turbidity: 12, rgb: [188, 214, 210], clear: 228, deltaE: 4,
-  },
-  rain: {
-    id: 'rain', label: 'Hujan Berlumpur', labelEn: 'Muddy Rain', time: '16:45 WIB',
-    pH: 6.8, tds: 185, turbidity: 145, rgb: [148, 114, 78], clear: 118, deltaE: 24,
   },
   watch: {
     id: 'watch', label: 'Waspada Awal', labelEn: 'Early Watch', time: '21:15 WIB',
-    pH: 8.8, tds: 390, turbidity: 62, rgb: [108, 134, 152], clear: 142, deltaE: 42,
+    pH: 8.8, tds: 295, turbidity: 62, rgb: [108, 134, 152], clear: 142, deltaE: 42,
   },
   azo: {
     id: 'azo', label: 'Limbah Azo Merah', labelEn: 'Red Azo Effluent', time: '02:14 WIB',

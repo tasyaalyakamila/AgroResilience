@@ -98,13 +98,14 @@
             <button class="cam-btn" data-cam="paddy">Sawah</button>
           </div>
 
-          <div class="vp-scenario-bar" role="group" aria-label="Uji skenario air">
+          <div class="vp-scenario-bar" role="group" aria-label="Uji skenario air dan cuaca">
             <span class="scn-label" id="scnLabel">Air:</span>
             <button class="scn-btn active" data-scn="normal">Normal</button>
-            <button class="scn-btn" data-scn="rain">Hujan</button>
             <button class="scn-btn" data-scn="watch">Waspada</button>
             <button class="scn-btn" data-scn="azo">Azo</button>
             <button class="scn-btn" data-scn="black">Hitam</button>
+            <span class="scn-sep" aria-hidden="true"></span>
+            <button class="scn-btn rain-toggle" id="btnRainToggle" type="button" aria-pressed="false" title="Nyalakan atau matikan hujan secara terpisah">Hujan</button>
           </div>
 
           <div class="vp-floating-card" id="partDetailCard" hidden>

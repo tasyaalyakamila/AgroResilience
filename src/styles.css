@@ -651,6 +651,9 @@ html, body {
 .scn-btn.active[data-scn="normal"], .scn-btn.active[data-scn="rain"] { background: var(--moss-soft); color: var(--moss-dark); border-color: #b4cba6; }
 .scn-btn.active[data-scn="watch"] { background: var(--amber-bg); color: var(--amber); border-color: #e2be76; }
 .scn-btn.active[data-scn="azo"], .scn-btn.active[data-scn="black"] { background: var(--red-bg); color: var(--red); border-color: #dfa9a6; }
+.scn-sep { width: 1px; height: 16px; background: var(--border-strong); margin: 0 2px; }
+.rain-toggle { background: #eef3f6; color: #36566e; border-color: #c5d6e2; }
+.rain-toggle.active { background: #3b6885; color: #fffdf8; border-color: #2f546d; }
 
 /* Bottom Floating Dock */
 .vp-dock {
@@ -1117,13 +1120,63 @@ html, body {
   color: var(--text-muted);
 }
 
+/* Real Documentary Photo Gallery */
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.doc-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.doc-card {
+  margin: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.doc-card img {
+  width: 100%;
+  height: 196px;
+  object-fit: cover;
+  display: block;
+  background: #e5dccf;
+}
+.doc-grid.three .doc-card img {
+  height: 165px;
+}
+.doc-cap {
+  padding: 9px 11px;
+  font-size: 11.4px;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+.doc-cap strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 12.2px;
+  color: var(--brown-dark);
+  margin-bottom: 2px;
+}
+.doc-credit {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--text-subtle);
+}
+.doc-credit a { color: var(--moss-dark); text-decoration: underline; }
+
 @media (max-width: 980px) {
   html, body { overflow: auto; }
   .app-shell { height: auto; min-height: 100vh; }
   .topbar { flex-wrap: wrap; height: auto; padding: 10px 14px; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .pollutant-grid, .pipe-strip, .husk-calc-grid { grid-template-columns: repeat(2, 1fr); }
-  .yield-grid, .faq-grid { grid-template-columns: 1fr; }
+  .yield-grid, .faq-grid, .doc-grid, .doc-grid.three { grid-template-columns: 1fr; }
   .how-step { flex-wrap: wrap; }
   .workspace { grid-template-columns: 1fr; }
   .viewport-pane { height: 520px; }

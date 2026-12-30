@@ -38,6 +38,7 @@ export class AgroAudio {
     this.enabled = false;
     this.volume = 0.65;
     this.scenario = 'normal';
+    this.isRaining = false;
     this.gateClosed = false;
     this.level = 'AMAN';
     this.master = null;
@@ -115,16 +116,16 @@ export class AgroAudio {
 
   startAmbientLoops() {
     if (this.dropTimer) return;
-    // Random raindrop clicks during rain scenario
+    // Random raindrop clicks whenever independent rain toggle is on
     this.dropTimer = setInterval(() => {
-      if (!this.enabled || !this.ctx || this.scenario !== 'rain') return;
+      if (!this.enabled || !this.ctx || !this.isRaining) return;
       this.playDrop();
       if (Math.random() < 0.08) this.playSoftThunder();
     }, 170);
 
-    // Subtle field bird chirp occasionally during normal daylight scenario
+    // Subtle field bird chirp occasionally during clear normal scenario
     this.birdTimer = setInterval(() => {
-      if (!this.enabled || !this.ctx || this.scenario !== 'normal') return;
+      if (!this.enabled || !this.ctx || this.scenario !== 'normal' || this.isRaining) return;
       if (Math.random() < 0.35) this.playBirdChirp();
     }, 4200);
   }
@@ -195,9 +196,10 @@ export class AgroAudio {
     this.applyMix();
   }
 
-  setState(scenario, gateClosed, level = 'AMAN') {
+  setState(scenario, gateClosed, level = 'AMAN', isRaining = false) {
     const gateChanged = this.gateClosed !== gateClosed;
     this.scenario = scenario;
+    this.isRaining = isRaining;
     this.gateClosed = gateClosed;
     this.level = level;
     if (this.enabled && this.ctx) {
@@ -277,14 +279,14 @@ export class AgroAudio {
     const now = this.ctx.currentTime;
     this.master.gain.setTargetAtTime(this.enabled ? this.volume : 0, now, 0.12);
     if (this.riverGain) {
-      const base = this.gateClosed ? 0.11 : this.scenario === 'rain' ? 0.36 : 0.24;
+      const base = this.gateClosed ? 0.11 : this.isRaining ? 0.36 : 0.24;
       this.riverGain.gain.setTargetAtTime(base, now, 0.2);
     }
     if (this.rainGain) {
-      this.rainGain.gain.setTargetAtTime(this.scenario === 'rain' ? 0.48 : 0, now, 0.25);
+      this.rainGain.gain.setTargetAtTime(this.isRaining ? 0.48 : 0, now, 0.25);
     }
     if (this.breezeGain) {
-      this.breezeGain.gain.setTargetAtTime(this.scenario === 'rain' ? 0.14 : 0.06, now, 0.25);
+      this.breezeGain.gain.setTargetAtTime(this.isRaining ? 0.14 : 0.06, now, 0.25);
     }
   }
 

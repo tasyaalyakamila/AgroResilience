@@ -102,6 +102,7 @@ export class AgroScene3D {
     this.waterColorOut = new THREE.Color('#cfe4de');
     this.filterEff = 0.85;
     this.scenario = 'normal';
+    this.isRaining = false;
     this.simLevel = 'AMAN';
     this.simState = { pH: 7.1, tds: 210, score: 0, level: 'AMAN', gateClosed: false };
 
@@ -743,7 +744,7 @@ export class AgroScene3D {
       const drop = new THREE.Mesh(rainGeo, rainMat);
       drop.position.set(-4.2 + Math.random() * 10.6, Math.random() * 5.2, -2.6 + Math.random() * 5.2);
       drop.rotation.z = 0.14;
-      drop.visible = this.scenario === 'rain';
+      drop.visible = this.isRaining;
       drop.userData.speed = 6.2 + Math.random() * 2.5;
       this.root.add(drop);
       this.rainDrops.push(drop);
@@ -897,10 +898,11 @@ export class AgroScene3D {
     this.camAnim = { toPos: new THREE.Vector3(...p.pos), toTarget: new THREE.Vector3(...p.target) };
   }
 
-  updateTelemetry(simState, filterEfficiency = 0.85, scenario = 'normal') {
+  updateTelemetry(simState, filterEfficiency = 0.85, scenario = 'normal', isRaining = false) {
     this.simState = simState;
     this.simLevel = simState.level;
     this.scenario = scenario;
+    this.isRaining = isRaining;
     this.gateTarget = simState.gateClosed ? 1 : 0;
     this.filterEff = filterEfficiency;
 
@@ -913,7 +915,12 @@ export class AgroScene3D {
     if (this.waterBypassMat) this.waterBypassMat.color.copy(this.waterColorIn);
     if (this.waterOutMat) this.waterOutMat.color.copy(this.waterColorOut);
 
-    this.rainDrops.forEach((d) => { d.visible = scenario === 'rain'; });
+    this.rainDrops.forEach((d) => { d.visible = isRaining; });
+    if (this.backdropKey === 'light') {
+      const targetBg = isRaining ? 0xd8d3c8 : BACKDROPS.light.bg;
+      this.scene.background.setHex(targetBg);
+      this.scene.fog.color.setHex(targetBg);
+    }
     drawOled(this.oled, simState);
   }
 
@@ -989,7 +996,7 @@ export class AgroScene3D {
       this.debrisItems.forEach((item) => {
         const { speed, phase, stopX } = item.userData;
         if (item.position.x < stopX) {
-          item.position.x += speed * dt * (this.scenario === 'rain' ? 1.7 : 1.0);
+          item.position.x += speed * dt * (this.isRaining ? 1.7 : 1.0);
           item.rotation.y += dt * 0.35;
         }
         item.position.y = 0.39 + Math.sin(t * 3.1 + phase) * 0.02;
@@ -1001,7 +1008,7 @@ export class AgroScene3D {
       const closed = this.gateProgress > 0.6;
       if (this.waterMidMesh) this.waterMidMesh.scale.y = closed ? 0.2 : 1.0;
       if (this.waterOutMesh) this.waterOutMesh.scale.y = closed ? 0.28 : 1.0;
-      const spdBoost = this.scenario === 'rain' ? 1.45 : 1.0;
+      const spdBoost = this.isRaining ? 1.45 : 1.0;
       this.waterParticles.forEach((p) => {
         if (closed && p.position.x > -0.62 && p.position.x < -0.3) {
           p.position.x = -3.65;
@@ -1021,7 +1028,7 @@ export class AgroScene3D {
 
       // Continuous upstream bypass loop (stays flowing even when main gate closes so ESP32 detects when river clears!)
       if (this.bypassCurve && this.bypassParticles.length) {
-        const boost = this.scenario === 'rain' ? 1.5 : 1.0;
+        const boost = this.isRaining ? 1.5 : 1.0;
         this.bypassParticles.forEach((d) => {
           d.userData.u = (d.userData.u + d.userData.speed * boost * dt) % 1;
           this.bypassCurve.getPointAt(d.userData.u, d.position);
@@ -1031,8 +1038,8 @@ export class AgroScene3D {
       }
     }
 
-    // Rain fall animation
-    if (this.scenario === 'rain') {
+    // Rain fall animation (independent from water quality scenario!)
+    if (this.isRaining) {
       this.rainDrops.forEach((d) => {
         d.position.y -= d.userData.speed * dt;
         d.position.x -= d.userData.speed * 0.14 * dt;

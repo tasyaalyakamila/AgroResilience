@@ -30,6 +30,7 @@ const state = {
   assemblyStep: null,
   soundOn: false,
   debrisOn: true,
+  isRaining: false,
 
   scenario: 'normal',
   pH: 7.1,
@@ -138,8 +139,8 @@ function recomputeLive(pushTrend = false, triggerLog = false) {
     : state.gateMode === 'close';
 
   const eff = computeChemEfficiency();
-  scene.updateTelemetry(state, eff.overall / 100, state.scenario);
-  audio.setState(state.scenario, state.gateClosed, state.level);
+  scene.updateTelemetry(state, eff.overall / 100, state.scenario, state.isRaining);
+  audio.setState(state.scenario, state.gateClosed, state.level, state.isRaining);
 
   if (pushTrend) {
     state.trend.push({ pH: state.pH, tds: state.tds, deltaE: state.deltaE });
@@ -184,22 +185,45 @@ function recomputeLive(pushTrend = false, triggerLog = false) {
   updateViewportBadges();
 }
 
-function applyScenario(id) {
+function applyScenario(id, triggerLog = true) {
   const s = SCENARIOS[id];
   if (!s) return;
   state.scenario = id;
   state.pH = s.pH;
   state.tds = s.tds;
-  state.turbidity = s.turbidity;
-  state.rgb = [...s.rgb];
-  state.clear = s.clear;
-  state.deltaE = s.deltaE;
-  state.confirmTicks = id === 'azo' || id === 'black' ? 2 : 0;
+  if (state.isRaining) {
+    state.turbidity = Math.min(260, Math.max(s.turbidity, 145) + (id === 'normal' ? 0 : 20));
+    if (id === 'normal') {
+      // Rain muddies normal river water without pushing pH/TDS into textile range
+      state.rgb = [148, 114, 78];
+      state.clear = 118;
+      state.deltaE = 24;
+    } else {
+      state.rgb = [...s.rgb];
+      state.clear = s.clear;
+      state.deltaE = s.deltaE;
+    }
+  } else {
+    state.turbidity = s.turbidity;
+    state.rgb = [...s.rgb];
+    state.clear = s.clear;
+    state.deltaE = s.deltaE;
+  }
+  state.confirmTicks = id === 'azo' || id === 'black' || (id === 'watch' && state.isRaining) ? 2 : 0;
 
-  document.querySelectorAll('.scn-btn').forEach((b) => b.classList.toggle('active', b.dataset.scn === id));
-  recomputeLive(true, true);
+  document.querySelectorAll('.scn-btn[data-scn]').forEach((b) => b.classList.toggle('active', b.dataset.scn === id));
+  const rainBtn = document.getElementById('btnRainToggle');
+  if (rainBtn) {
+    rainBtn.classList.toggle('active', state.isRaining);
+    rainBtn.setAttribute('aria-pressed', String(state.isRaining));
+    rainBtn.textContent = state.isRaining ? t().rainOn : t().rainOff;
+  }
+  recomputeLive(true, triggerLog);
   if (state.view === 'workbench' || state.view === 'webapp') renderInspector();
-  showToast(`${isEn() ? s.labelEn : s.label} -> ${levelLabel(state.level)} (${t().scoreWord} ${state.score})`);
+  if (triggerLog) {
+    const rainTxt = state.isRaining ? (isEn() ? ' + Rain' : ' + Hujan') : '';
+    showToast(`${isEn() ? s.labelEn : s.label}${rainTxt} → ${levelLabel(state.level)} (${t().scoreWord} ${state.score})`);
+  }
 }
 
 function updateViewportBadges() {
@@ -233,7 +257,13 @@ function applyStaticLabels() {
   document.getElementById('btnBackdrop').textContent = L.backdrop[scene.backdropKey];
   document.getElementById('scnLabel').textContent = L.scnLabel;
   document.querySelectorAll('.cam-btn').forEach((b) => { b.textContent = L.cam[b.dataset.cam] || b.textContent; });
-  document.querySelectorAll('.scn-btn').forEach((b) => { b.textContent = L.scnShort[b.dataset.scn] || b.textContent; });
+  document.querySelectorAll('.scn-btn[data-scn]').forEach((b) => { b.textContent = L.scnShort[b.dataset.scn] || b.textContent; });
+  const rainBtn = document.getElementById('btnRainToggle');
+  if (rainBtn) {
+    rainBtn.textContent = state.isRaining ? L.rainOn : L.rainOff;
+    rainBtn.classList.toggle('active', state.isRaining);
+    rainBtn.setAttribute('aria-pressed', String(state.isRaining));
+  }
   document.getElementById('lblExplode').textContent = L.dock.explode;
   document.getElementById('btnXray').textContent = L.dock.xray;
   document.getElementById('btnWater').textContent = L.dock.water;
@@ -390,6 +420,28 @@ function renderIntroPage() {
           </svg>
           <div class="map-detail">${mapTxt}</div>
         </div>
+        <div class="doc-grid">
+          <figure class="doc-card">
+            <img src="./assets/citarum_scale.jpg" alt="${isEn() ? 'Citarum River alongside rice paddies in Karawang (2025)' : 'Sungai Citarum di sisi hamparan sawah, Karawang (2025)'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? 'Citarum River scale beside paddies (2025)' : 'Skala Sungai Citarum di sisi sawah (2025)'}</strong>
+              ${isEn()
+                ? 'Shows how wide the main river basin sits behind embankments beside irrigated rice fields.'
+                : 'Memperlihatkan lebar aliran sungai utama yang dibatasi tanggul beton di tepi sawah.'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ACitarum_River_in_Segaran%2C_Batujaya%2C_Karawang_%282025%29.jpg" target="_blank" rel="noopener">Cun Cun / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+            </figcaption>
+          </figure>
+          <figure class="doc-card">
+            <img src="./assets/bendung_walahar.jpg" alt="${isEn() ? 'Walahar Weir on the Citarum River' : 'Bendung Walahar di Sungai Citarum'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? 'Main-river weir: Bendung Walahar, Citarum' : 'Bendung sungai utama: Bendung Walahar, Citarum'}</strong>
+              ${isEn()
+                ? 'Main-stem dams require major public engineering. Smart AutoGate instead targets small village intake gates downstream.'
+                : 'Bendung sungai utama berskala besar, sehingga Smart AutoGate difokuskan pada pintu sadap tersier milik desa.'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ABendung_Walahar.jpg" target="_blank" rel="noopener">Herusutimbul / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
 
       <div class="ed-card">
@@ -516,6 +568,28 @@ function renderHowPage() {
               : 'Air limbah terus mengalir di sungai utama dan tidak masuk ke sawah. Pelimpah (overflow spillway) membuang kelebihan air hujan kembali ke sungai agar tanggul tidak meluap, sementara sisa air selama jeda konfirmasi 10–15 detik ditahan oleh filter 3 lapis. Karena pipa bypass ada di hulu pintu, sensor tetap membaca air dan membuka pintu otomatis setelah skor 0–1 stabil 15–30 menit (tersedia PIN override manual). Alat dan mahasiswa tidak menjatuhkan denda: log RGB/HEX, pH, dan TDS diserahkan ke DLH untuk pemeriksaan dan sanksi resmi sesuai PermenLHK P.16/2019 dan PP 22/2021.'}</p>
           </div>
         </div>
+        <div class="doc-grid">
+          <figure class="doc-card">
+            <img src="./assets/pintu_tasik.jpg" alt="${isEn() ? 'Small manual tertiary irrigation gate in Tasikmalaya, West Java' : 'Pintu sadap tersier manual di Tasikmalaya, Jawa Barat'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? 'Tertiary intake gate (Tasikmalaya, West Java)' : 'Pintu sadap tersier (Tasikmalaya, Jawa Barat)'}</strong>
+              ${isEn()
+                ? 'Typical small steel frame (±0.5–1.5 m) where an actuator and upstream bypass pipe can be retrofitted directly.'
+                : 'Ukuran rangka besi kecil (±0,5–1,5 m) seperti inilah yang realistis di-retrofit dengan aktuator dan pipa bypass sensor.'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ACideres%2C_Sukamenak%2C_Sukaresik%2C_Tasikmalaya%2C_Jawa_Barat%2C_Indonesia_-_panoramio_%2810%29.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (CC BY 3.0)</span>
+            </figcaption>
+          </figure>
+          <figure class="doc-card">
+            <img src="./assets/pintu_burangkeng.jpg" alt="${isEn() ? 'Manual screw sluice gates and overflow spillway at Situ Burangkeng, West Java' : 'Pintu ulir manual dan pelimpah overflow Bendung Situ Burangkeng, Jawa Barat'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? 'Manual screw gate + overflow (Situ Burangkeng, West Java)' : 'Pintu ulir manual + pelimpah (Situ Burangkeng, Jabar)'}</strong>
+              ${isEn()
+                ? 'Blue manual gates sit beside an overflow weir (left), letting excess rain spill safely past when intake gates close.'
+                : 'Pintu ulir biru berdampingan dengan pelimpah air di sisi kiri agar debit hujan tetap aman saat pintu ditutup.'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ABendung_situ_Burangkeng.jpg" target="_blank" rel="noopener">Dasnusantara / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+            </figcaption>
+          </figure>
+        </div>
         <div class="cta-row" style="margin:14px 0 0">
           <button class="btn-primary" id="howHusk">${isEn() ? 'Husk to Filter' : 'Pengolahan Sekam'}</button>
           <button class="btn-moss" id="howSim">${d.trySimBtn}</button>
@@ -613,6 +687,40 @@ function renderHuskPage() {
         </div>
         <div class="pipe-detail">
           <strong>${stepIdx + 1}. ${cur.t} (${cur.m}):</strong> ${cur.d}
+        </div>
+        <div class="doc-grid">
+          <figure class="doc-card">
+            <img src="./assets/rice_husk.jpg" alt="${isEn() ? 'Raw dry rice husk pile' : 'Tumpukan sekam padi kering mentah'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? '1. Raw dry rice husk' : '1. Sekam padi kering'}</strong>
+              ${isEn() ? 'Milling byproduct (>6,500 t/yr in Rancaekek) used as carbon + SiO₂ feedstock.' : 'Limbah penggilingan (>6.500 t/th di Rancaekek), bahan baku karbon dan silika.'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ARice_husk.jpg" target="_blank" rel="noopener">GST HBK / Wikimedia Commons</a> (Public Domain)</span>
+            </figcaption>
+          </figure>
+          <figure class="doc-card">
+            <img src="./assets/husk_kiln.jpg" alt="${isEn() ? 'Closed smoldering rice husk pyrolysis mound with chimney' : 'Pirolisis tertutup sekam padi dengan cerobong asap'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? '2. Low-oxygen pyrolysis (chimney kiln)' : '2. Pirolisis minim oksigen (tungku cerobong)'}</strong>
+              ${isEn() ? 'Controlled heating (400–500 °C) prevents white ash and keeps carbon pores open.' : 'Pemanasan terkontrol (400–500 °C) menjaga pori karbon tidak habis menjadi abu.'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3A%E3%83%A2%E3%83%9F%E3%82%AC%E3%83%A9%E3%81%8F%E3%82%93%E7%82%AD%E3%81%A5%E3%81%8F%E3%82%8A.jpg" target="_blank" rel="noopener">Komoro no kaze / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+            </figcaption>
+          </figure>
+          <figure class="doc-card">
+            <img src="./assets/rice_husk_biochar.jpg" alt="${isEn() ? 'Black porous rice husk biochar' : 'Biochar sekam padi hitam berpori'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? '3. Porous black rice-husk biochar (~32% yield)' : '3. Biochar sekam padi hitam (~32% rendemen)'}</strong>
+              ${isEn() ? 'Rich in silica (35–45% SiO₂) with porous carbon surfaces for dye capture and Cr(VI) reduction.' : 'Kaya silika (35–45% SiO₂) dengan pori karbon untuk menyerap warna dan reduksi Cr(VI).'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ARice_Husk_Biochar.jpg" target="_blank" rel="noopener">Mukteshwaraiyya / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+            </figcaption>
+          </figure>
+          <figure class="doc-card">
+            <img src="./assets/zeolite_natural.jpg" alt="${isEn() ? 'Natural clinoptilolite zeolite mineral specimen' : 'Spesimen mineral zeolit alam klinoptilolit'}" loading="lazy" />
+            <figcaption class="doc-cap">
+              <strong>${isEn() ? '4. Natural zeolite (clinoptilolite mineral)' : '4. Zeolit alam (klinoptilolit)'}</strong>
+              ${isEn() ? 'Crushed to 1–2 mm granules (never loose powder) inside 0.5–0.8 mm mesh bags for Pb²⁺/Cr³⁺ exchange.' : 'Digiling menjadi granul 1–2 mm (bukan bubuk lepas) dalam kantong jaring untuk tukar ion Pb²⁺/Cr³⁺.'}
+              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3AClinoptilolite_subgroup%2C_Quartz%2C_Calcite-996888.jpg" target="_blank" rel="noopener">Kelly Nash / Wikimedia Commons</a> (CC BY 3.0)</span>
+            </figcaption>
+          </figure>
         </div>
       </div>
 
@@ -881,7 +989,7 @@ function renderChemTab(el) {
   const bind = (id, key) => {
     el.querySelector(id).oninput = (e) => {
       state[key] = Number(e.target.value);
-      scene.updateTelemetry(state, computeChemEfficiency().overall / 100, state.scenario);
+      scene.updateTelemetry(state, computeChemEfficiency().overall / 100, state.scenario, state.isRaining);
       renderChemTab(el);
     };
   };
@@ -1129,7 +1237,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => {
 document.getElementById('btnSound').onclick = () => {
   state.soundOn = !state.soundOn;
   audio.setEnabled(state.soundOn);
-  audio.setState(state.scenario, state.gateClosed, state.level);
+  audio.setState(state.scenario, state.gateClosed, state.level, state.isRaining);
   applyStaticLabels();
   showToast(state.soundOn ? (isEn() ? 'Ambient sound on' : 'Suara alam aktif') : (isEn() ? 'Sound off' : 'Suara dimatikan'));
 };
@@ -1159,7 +1267,11 @@ document.querySelectorAll('.cam-btn').forEach((b) => {
   };
 });
 
-document.querySelectorAll('.scn-btn').forEach((b) => { b.onclick = () => applyScenario(b.dataset.scn); });
+document.querySelectorAll('.scn-btn[data-scn]').forEach((b) => { b.onclick = () => applyScenario(b.dataset.scn); });
+document.getElementById('btnRainToggle').onclick = () => {
+  state.isRaining = !state.isRaining;
+  applyScenario(state.scenario);
+};
 
 const exRange = document.getElementById('explodeRange');
 exRange.oninput = (e) => {
@@ -1216,6 +1328,7 @@ document.getElementById('btnReset').onclick = () => {
   scene.selectPart(null, false);
   document.getElementById('partDetailCard').hidden = true;
   scene.setCameraPreset('iso');
+  state.isRaining = false;
   applyScenario('normal');
   renderInspector();
 };
