@@ -422,23 +422,19 @@ function renderIntroPage() {
         </div>
         <div class="doc-grid">
           <figure class="doc-card">
-            <img src="./assets/citarum_scale.jpg" alt="${isEn() ? 'Citarum River alongside rice paddies in Karawang (2025)' : 'Sungai Citarum di sisi hamparan sawah, Karawang (2025)'}" loading="lazy" />
+            <img src="./assets/citarum_scale.jpg" alt="${isEn() ? 'Citarum River alongside rice paddies in Karawang (2025)' : 'Sungai Citarum di sisi sawah, Karawang (2025)'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? 'Citarum River scale beside paddies (2025)' : 'Skala Sungai Citarum di sisi sawah (2025)'}</strong>
-              ${isEn()
-                ? 'Shows how wide the main river basin sits behind embankments beside irrigated rice fields.'
-                : 'Memperlihatkan lebar aliran sungai utama yang dibatasi tanggul beton di tepi sawah.'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ACitarum_River_in_Segaran%2C_Batujaya%2C_Karawang_%282025%29.jpg" target="_blank" rel="noopener">Cun Cun / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+              <strong>${isEn() ? 'Citarum River beside paddies (2025)' : 'Sungai Citarum di sisi sawah (2025)'}</strong>
+              ${isEn() ? 'Main river embankment next to irrigated fields.' : 'Tanggul sungai utama di tepi lahan sawah.'}
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3ACitarum_River_in_Segaran%2C_Batujaya%2C_Karawang_%282025%29.jpg" target="_blank" rel="noopener">Cun Cun · CC BY-SA 4.0</a></span>
             </figcaption>
           </figure>
           <figure class="doc-card">
             <img src="./assets/bendung_walahar.jpg" alt="${isEn() ? 'Walahar Weir on the Citarum River' : 'Bendung Walahar di Sungai Citarum'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? 'Main-river weir: Bendung Walahar, Citarum' : 'Bendung sungai utama: Bendung Walahar, Citarum'}</strong>
-              ${isEn()
-                ? 'Main-stem dams require major public engineering. Smart AutoGate instead targets small village intake gates downstream.'
-                : 'Bendung sungai utama berskala besar, sehingga Smart AutoGate difokuskan pada pintu sadap tersier milik desa.'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ABendung_Walahar.jpg" target="_blank" rel="noopener">Herusutimbul / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+              <strong>${isEn() ? 'Bendung Walahar, Citarum' : 'Bendung Walahar, Citarum'}</strong>
+              ${isEn() ? 'Main river scale; AutoGate targets small village intakes.' : 'Skala sungai besar; alat menyasar pintu sadap desa.'}
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3ABendung_Walahar.jpg" target="_blank" rel="noopener">Herusutimbul · CC BY-SA 4.0</a></span>
             </figcaption>
           </figure>
         </div>
@@ -472,16 +468,17 @@ function renderIntroPage() {
         <ul class="ed-list">
           ${d.whyPoints.map(([k, v]) => `<li><strong>${k}</strong> ${v}</li>`).join('')}
         </ul>
-      </div>
-
-      <div class="ed-card">
-        <h2>${d.cmpTitle}</h2>
-        <table class="data-table">
-          <thead><tr>${d.cmpHeaders.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-          <tbody>
-            ${d.cmpRows.map((r, i) => `<tr class="${i === 3 ? 'highlight-row' : ''}">${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}
-          </tbody>
-        </table>
+        <details class="qa-acc" style="margin-top:12px">
+          <summary>${d.cmpTitle}</summary>
+          <div class="qa-body">
+            <table class="data-table" style="margin-bottom:0">
+              <thead><tr>${d.cmpHeaders.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${d.cmpRows.map((r, i) => `<tr class="${i === 3 ? 'highlight-row' : ''}">${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </div>`;
   el.querySelectorAll('[data-map]').forEach((node) => {
@@ -544,52 +541,68 @@ function renderHowPage() {
       </div>
 
       <div class="ed-card">
-        <h2>${d.scoreTitle}</h2>
-        <table class="data-table">
-          <thead><tr><th>Parameter</th><th>+0</th><th>+1</th><th>+2</th></tr></thead>
-          <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
-        </table>
-        <div class="wire-qa">
-          ${isEn()
-            ? '<strong>Wired vs. wireless sensors?</strong> Wired probes avoid a second ESP32, battery, and radio link—cheaper and steadier when the sensor bay sits 1–2 m from the gate. Go wireless (ESP-NOW or LoRa) when placing a probe 50–200 m upstream for earlier warnings.'
-            : '<strong>Kabel atau nirkabel?</strong> Jika ruang sensor hanya berjarak 1–2 m dari pintu air, kabel tersembunyi lebih murah dan tahan badai karena tidak butuh ESP32, baterai, atau panel surya kedua. Opsi nirkabel (ESP-NOW / LoRa) cocok bila sensor diletakkan 50–200 m di hulu agar peringatan datang lebih cepat.'}
-        </div>
-        <div class="faq-grid">
-          <div class="faq-box">
-            <h3>${isEn() ? 'What about big rivers like Citarum?' : 'Bagaimana jika diterapkan di Sungai Citarum?'}</h3>
-            <p>${isEn()
-              ? 'Smart AutoGate does not dam the Citarum or the full Cikijing River. It installs on tertiary irrigation intake gates (0.5–1.5 m wide) or retrofits existing manual screw gates. At basin scale, wireless LoRa/4G warning nodes along the main bank alert downstream gates early—complementing official KLHK ONLIMO stations. Permanent sites require BBWS Citarum / Dinas SDA permits and can scale via Dana Desa, APBD, or CSR.'
-              : 'Smart AutoGate tidak membendung Sungai Citarum atau badan penuh Cikijing. Alat dipasang pada pintu sadap tersier (lebar ±0,5–1,5 m) atau retrofit pintu ulir manual yang sudah ada. Untuk skala DAS Citarum, jaringan node LoRa/4G di tepi sungai utama mengirim peringatan dini ke pintu desa di hilir sebagai pelengkap stasiun ONLIMO KLHK. Pemasangan permanen membutuhkan izin BBWS Citarum / Dinas SDA dan dapat diperluas lewat Dana Desa, APBD, atau CSR.'}</p>
-          </div>
-          <div class="faq-box">
-            <h3>${isEn() ? 'When the gate closes, where does water go?' : 'Saat pintu ditutup, air mengalir ke mana?'}</h3>
-            <p>${isEn()
-              ? 'Wastewater stays in the main river channel instead of entering the field. An overflow spillway routes excess rainwater back to the river so embankments do not flood, and the 3-layer filter catches residual water from the 10–15 s confirmation window. Because the bypass pipe sits upstream, sensors keep reading and reopen the gate automatically once score 0–1 holds for 15–30 min (plus manual PIN override). Students and the device never issue fines: digital RGB/pH/TDS logs go to DLH for official inspection and sanctions under PermenLHK P.16/2019 and PP 22/2021.'
-              : 'Air limbah terus mengalir di sungai utama dan tidak masuk ke sawah. Pelimpah (overflow spillway) membuang kelebihan air hujan kembali ke sungai agar tanggul tidak meluap, sementara sisa air selama jeda konfirmasi 10–15 detik ditahan oleh filter 3 lapis. Karena pipa bypass ada di hulu pintu, sensor tetap membaca air dan membuka pintu otomatis setelah skor 0–1 stabil 15–30 menit (tersedia PIN override manual). Alat dan mahasiswa tidak menjatuhkan denda: log RGB/HEX, pH, dan TDS diserahkan ke DLH untuk pemeriksaan dan sanksi resmi sesuai PermenLHK P.16/2019 dan PP 22/2021.'}</p>
-          </div>
-        </div>
-        <div class="doc-grid">
+        <h2>${isEn() ? 'Field context & technical details' : 'Dokumentasi lapangan & tanya-jawab teknis'}</h2>
+        <div class="doc-grid" style="margin-top:8px">
           <figure class="doc-card">
-            <img src="./assets/pintu_tasik.jpg" alt="${isEn() ? 'Small manual tertiary irrigation gate in Tasikmalaya, West Java' : 'Pintu sadap tersier manual di Tasikmalaya, Jawa Barat'}" loading="lazy" />
+            <img src="./assets/pintu_tasik.jpg" alt="${isEn() ? 'Manual tertiary intake gate in Tasikmalaya, West Java' : 'Pintu sadap tersier manual di Tasikmalaya, Jawa Barat'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? 'Tertiary intake gate (Tasikmalaya, West Java)' : 'Pintu sadap tersier (Tasikmalaya, Jawa Barat)'}</strong>
-              ${isEn()
-                ? 'Typical small steel frame (±0.5–1.5 m) where an actuator and upstream bypass pipe can be retrofitted directly.'
-                : 'Ukuran rangka besi kecil (±0,5–1,5 m) seperti inilah yang realistis di-retrofit dengan aktuator dan pipa bypass sensor.'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ACideres%2C_Sukamenak%2C_Sukaresik%2C_Tasikmalaya%2C_Jawa_Barat%2C_Indonesia_-_panoramio_%2810%29.jpg" target="_blank" rel="noopener">Wikimedia Commons</a> (CC BY 3.0)</span>
+              <strong>${isEn() ? 'Tertiary intake gate (Tasikmalaya)' : 'Pintu sadap tersier (Tasikmalaya)'}</strong>
+              ${isEn() ? 'Small ±0.5–1.5 m frame ready for actuator retrofit.' : 'Rangka ±0,5–1,5 m siap di-retrofit aktuator & bypass.'}
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3ACideres%2C_Sukamenak%2C_Sukaresik%2C_Tasikmalaya%2C_Jawa_Barat%2C_Indonesia_-_panoramio_%2810%29.jpg" target="_blank" rel="noopener">Wikimedia · CC BY 3.0</a></span>
             </figcaption>
           </figure>
           <figure class="doc-card">
-            <img src="./assets/pintu_burangkeng.jpg" alt="${isEn() ? 'Manual screw sluice gates and overflow spillway at Situ Burangkeng, West Java' : 'Pintu ulir manual dan pelimpah overflow Bendung Situ Burangkeng, Jawa Barat'}" loading="lazy" />
+            <img src="./assets/pintu_burangkeng.jpg" alt="${isEn() ? 'Manual screw sluice gates and overflow weir, West Java' : 'Pintu ulir manual dan pelimpah overflow, Jawa Barat'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? 'Manual screw gate + overflow (Situ Burangkeng, West Java)' : 'Pintu ulir manual + pelimpah (Situ Burangkeng, Jabar)'}</strong>
-              ${isEn()
-                ? 'Blue manual gates sit beside an overflow weir (left), letting excess rain spill safely past when intake gates close.'
-                : 'Pintu ulir biru berdampingan dengan pelimpah air di sisi kiri agar debit hujan tetap aman saat pintu ditutup.'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ABendung_situ_Burangkeng.jpg" target="_blank" rel="noopener">Dasnusantara / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+              <strong>${isEn() ? 'Screw gate + overflow (Situ Burangkeng)' : 'Pintu ulir + pelimpah (Situ Burangkeng)'}</strong>
+              ${isEn() ? 'Overflow weir lets excess rain spill safely past.' : 'Pelimpah kiri membuang air hujan saat pintu ditutup.'}
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3ABendung_situ_Burangkeng.jpg" target="_blank" rel="noopener">Dasnusantara · CC BY-SA 4.0</a></span>
             </figcaption>
           </figure>
         </div>
+
+        <div class="qa-stack">
+          <details class="qa-acc">
+            <summary>${d.scoreTitle}</summary>
+            <div class="qa-body">
+              <table class="data-table" style="margin:0">
+                <thead><tr><th>Parameter</th><th>+0</th><th>+1</th><th>+2</th></tr></thead>
+                <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </details>
+          <details class="qa-acc">
+            <summary>${isEn() ? 'How does this scale to Citarum River?' : 'Bagaimana penerapan di skala Sungai Citarum?'}</summary>
+            <div class="qa-body">
+              <ul class="ed-list">
+                ${isEn()
+                  ? '<li><strong>Tertiary gates only:</strong> Installs on 0.5–1.5 m village intakes (or retrofits manual screw gates), never dams Citarum.</li><li><strong>Basin network:</strong> Wireless LoRa/4G bank nodes alert downstream gates early, complementing KLHK ONLIMO stations.</li><li><strong>Permits & funding:</strong> Permanent units coordinate with BBWS Citarum / Dinas SDA via Dana Desa, APBD, or CSR.</li>'
+                  : '<li><strong>Pintu sadap tersier:</strong> Dipasang di saluran ±0,5–1,5 m (atau retrofit pintu ulir manual), bukan membendung Citarum.</li><li><strong>Jaringan DAS:</strong> Node LoRa/4G di tepi sungai utama mengirim peringatan dini sebagai pelengkap stasiun ONLIMO KLHK.</li><li><strong>Izin & dana:</strong> Koordinasi BBWS Citarum / Dinas SDA; replikasi melalui Dana Desa, APBD, atau CSR.</li>'}
+              </ul>
+            </div>
+          </details>
+          <details class="qa-acc">
+            <summary>${isEn() ? 'When closed: overflow, auto-reopen & DLH enforcement' : 'Saat pintu ditutup: overflow, buka ulang & wewenang DLH'}</summary>
+            <div class="qa-body">
+              <ul class="ed-list">
+                ${isEn()
+                  ? '<li><strong>No flooding:</strong> Waste continues down the main river; an overflow spillway returns rain runoff, and the filter catches 10–15 s residue.</li><li><strong>Auto-reopen:</strong> Upstream bypass keeps sensing and reopens after score 0–1 holds for 15–30 min (plus manual PIN override).</li><li><strong>DLH authority:</strong> Students/device never issue fines; RGB/pH/TDS logs go to DLH for official inspection (PermenLHK P.16/2019 & PP 22/2021).</li>'
+                  : '<li><strong>Anti-meluap:</strong> Limbah tetap mengalir di sungai utama; pelimpah overflow membuang air hujan, sisa 10–15 dtk ditahan filter.</li><li><strong>Buka otomatis:</strong> Pipa bypass hulu terus memantau dan membuka pintu saat skor 0–1 stabil 15–30 mnt (ada PIN manual).</li><li><strong>Kewenangan DLH:</strong> Alat/mahasiswa tidak memberi denda; log RGB/pH/TDS diserahkan ke DLH (PermenLHK P.16/2019 & PP 22/2021).</li>'}
+              </ul>
+            </div>
+          </details>
+          <details class="qa-acc">
+            <summary>${isEn() ? 'Wired vs. wireless sensor probes?' : 'Sensor pakai kabel atau nirkabel?'}</summary>
+            <div class="qa-body">
+              <ul class="ed-list">
+                ${isEn()
+                  ? '<li><strong>Wired (1–2 m):</strong> Cheaper and storm-proof—no second ESP32 or battery needed.</li><li><strong>Wireless (50–200 m upstream):</strong> Use ESP-NOW or LoRa for earlier upstream warnings.</li>'
+                  : '<li><strong>Kabel tersembunyi (1–2 m):</strong> Lebih murah dan stabil tanpa ESP32 atau baterai kedua.</li><li><strong>Nirkabel (50–200 m di hulu):</strong> Pakai ESP-NOW / LoRa bila ingin peringatan datang lebih awal.</li>'}
+              </ul>
+            </div>
+          </details>
+        </div>
+
         <div class="cta-row" style="margin:14px 0 0">
           <button class="btn-primary" id="howHusk">${isEn() ? 'Husk to Filter' : 'Pengolahan Sekam'}</button>
           <button class="btn-moss" id="howSim">${d.trySimBtn}</button>
@@ -615,39 +628,39 @@ const HUSK_ROUTES = {
   village: {
     label: { id: 'Jalur Desa (Pilot 0,5 ha)', en: 'Village Route (0.5 ha Pilot)' },
     note: {
-      id: 'Sekam padi tidak berubah sendiri menjadi zeolit alam. Pada skala desa, sekam dipirolisis menjadi biochar kaya silika (SiO₂ 35–45%), lalu dicampur zeolit alam Jawa Barat dan lapisan tipis kitosan tanpa bahan kimia keras.',
-      en: 'Rice husk does not turn into natural zeolite on its own. At village scale, pyrolysis converts husk into silica-rich biochar (35–45% SiO₂), blended with West Java natural zeolite and a light chitosan coat without harsh chemicals.',
+      id: 'Di desa, sekam dipirolisis jadi biochar kaya silika, lalu dicampur zeolit alam dan kitosan tanpa bahan kimia keras.',
+      en: 'At village scale, pyrolysis turns husk into silica-rich biochar blended with natural zeolite and chitosan without harsh chemicals.',
     },
     steps: [
-      { id: { t: 'Cuci & jemur', m: 'Persiapan', d: 'Bersihkan sekam kering dari tanah lalu jemur hingga kadar air rendah agar asap saat pirolisis tipis.' },
-        en: { t: 'Wash & dry', m: 'Prep', d: 'Rinse soil off rice husk and sun-dry thoroughly so pyrolysis runs cleanly with minimal smoke.' } },
-      { id: { t: 'Pirolisis tertutup', m: '400–500 °C · 1–2 jam', d: 'Panaskan sekam di tungku drum tertutup / Kon-Tiki. Hasilnya biochar hitam berpori kaya SiO₂ (rendemen ±32%), bukan abu putih.' },
-        en: { t: 'Closed pyrolysis', m: '400–500 °C · 1–2 h', d: 'Heat inside a closed drum / Kon-Tiki kiln. Output is porous black silica-rich biochar (~32% yield), not white ash.' } },
-      { id: { t: 'Aktivasi zeolit alam', m: 'Tasik / Sukabumi', d: 'Gunakan zeolit ukuran 1–2 mm agar filter tidak mampet. Rendam di air panas + asam sitrat ringan atau NaCl, lalu bilas hingga pH netral.' },
-        en: { t: 'Mild zeolite wash', m: 'Tasik / Sukabumi', d: 'Use 1–2 mm granules so water flows freely. Soak in hot water with citric acid or salt, then rinse to neutral pH.' } },
-      { id: { t: 'Campur & peletisasi', m: '55 : 40 : 5', d: 'Padukan 55% biochar, 40% zeolit aktif, dan 5% perekat pati tapioka atau kitosan encer (dilarutkan dalam cuka makan 1–2%).' },
-        en: { t: 'Blend & pelletize', m: '55 : 40 : 5', d: 'Combine 55% biochar, 40% activated zeolite, and 5% tapioca binder or thin chitosan coat (dissolved in 1–2% vinegar).' } },
-      { id: { t: 'Muat ke bak filter', m: '3 lapis modular', d: 'Kemas ke kantong jaring berurutan di bak filter setelah pintu air. Bila jenuh, keringkan dan kelola bersama DLH, jangan dibuang ke sawah.' },
-        en: { t: 'Load filter tank', m: '3 modular layers', d: 'Pack mesh bags inside the downstream filter bay. Once spent, dry and hand over via DLH rather than dumping on fields.' } },
+      { id: { t: 'Cuci & jemur', m: 'Persiapan', d: 'Bilas sekam lalu jemur kering agar asap pirolisis tipis.' },
+        en: { t: 'Wash & dry', m: 'Prep', d: 'Rinse and sun-dry husk so pyrolysis runs cleanly.' } },
+      { id: { t: 'Pirolisis tertutup', m: '400–500 °C', d: 'Tungku drum tertutup menghasilkan biochar hitam berpori (~32%), bukan abu putih.' },
+        en: { t: 'Closed pyrolysis', m: '400–500 °C', d: 'Closed drum kiln yields porous black biochar (~32%), not white ash.' } },
+      { id: { t: 'Aktivasi zeolit', m: 'Granul 1–2 mm', d: 'Rendam zeolit 1–2 mm di air panas + asam sitrat / NaCl, lalu bilas netral.' },
+        en: { t: 'Mild zeolite wash', m: '1–2 mm granules', d: 'Soak 1–2 mm zeolite in hot water with citric acid or salt, rinse neutral.' } },
+      { id: { t: 'Campur & pelet', m: '55 : 40 : 5', d: 'Padukan 55% biochar, 40% zeolit, dan 5% tapioka / kitosan (cuka 1–2%).' },
+        en: { t: 'Blend & pellet', m: '55 : 40 : 5', d: 'Mix 55% biochar, 40% zeolite, and 5% tapioca / chitosan (1–2% vinegar).' } },
+      { id: { t: 'Muat bak filter', m: 'Kantong jaring', d: 'Kemas ke kantong mesh 0,5–0,8 mm di keranjang sekat; jenuh → kelola via DLH.' },
+        en: { t: 'Load filter bay', m: 'Mesh bags', d: 'Pack into 0.5–0.8 mm mesh bags inside baffle baskets; spent → handle via DLH.' } },
     ],
   },
   lab: {
-    label: { id: 'Jalur Lab (Sekam → Zeolit Sintetis)', en: 'Lab Route (Husk → Synthetic Zeolite)' },
+    label: { id: 'Jalur Lab (Zeolit Sintetis)', en: 'Lab Route (Synthetic Zeolite)' },
     note: {
-      id: 'Jalur riset laboratorium kampus jika ingin mengekstrak silika sekam padi menjadi zeolit sintetis (mis. Zeolit A atau NaY). Memakai basa/asam sehingga limbah cucian wajib dinetralkan di lab, tidak dikerjakan di desa.',
-      en: 'Campus lab route for turning rice-husk silica into synthetic zeolite (e.g. Zeolite A or NaY). Uses alkaline/acid reagents, so rinse water must be neutralized inside the lab rather than outdoors.',
+      id: 'Jalur opsional kampus untuk mengubah abu sekam jadi zeolit sintetis; limbah cucian dinetralkan di lab.',
+      en: 'Optional campus route turning husk ash into synthetic zeolite; alkaline rinse water is neutralized in the lab.',
     },
     steps: [
-      { id: { t: 'Abu sekam (RHA)', m: '550–650 °C', d: 'Kalsinasi terkendali menghilangkan karbon sehingga tersisa abu sekam padi berkadar SiO₂ amorf tinggi.' },
-        en: { t: 'Rice husk ash', m: '550–650 °C', d: 'Controlled calcination burns off carbon, leaving amorphous silica-rich rice husk ash.' } },
-      { id: { t: 'Ekstraksi silika', m: 'NaOH → Na₂SiO₃', d: 'Abu dilarutkan dalam larutan basa NaOH hangat membentuk natrium silikat (sumber silika cair).' },
-        en: { t: 'Silica extraction', m: 'NaOH → Na₂SiO₃', d: 'Warm NaOH dissolves the ash into liquid sodium silicate solution.' } },
-      { id: { t: 'Campur alumina', m: 'Rasio Si / Al', d: 'Tambahkan sumber alumina (mis. NaAlO₂) sesuai rasio Si/Al target kerangka zeolit sambil diaduk rata.' },
-        en: { t: 'Add alumina', m: 'Si / Al ratio', d: 'Blend an alumina precursor (e.g. NaAlO₂) to match the target zeolite framework ratio.' } },
-      { id: { t: 'Hidrotermal & cuci', m: 'Kristalisasi', d: 'Pemanasan tertutup menumbuhkan kristal zeolit sintetis, lalu dicuci sampai pH netral dan limbahnya dinetralkan di lab.' },
-        en: { t: 'Hydrothermal wash', m: 'Crystallization', d: 'Sealed heating grows synthetic zeolite crystals; wash to neutral pH and treat rinse waste in the lab.' } },
-      { id: { t: 'Uji & gabung filter', m: 'FTIR / UV-Vis / SSA', d: 'Karakterisasi kapasitas serap Pb, Cr, dan zat warna di lab UPI, lalu gunakan sebagai pembanding atau upgrade lapisan zeolit bak filter.' },
-        en: { t: 'Test & load filter', m: 'FTIR / UV-Vis / AAS', d: 'Measure Pb, Cr, and dye uptake at UPI labs before benchmarking or upgrading the middle filter layer.' } },
+      { id: { t: 'Abu sekam (RHA)', m: '550–650 °C', d: 'Kalsinasi terkendali menyisakan abu berkadar SiO₂ amorf tinggi.' },
+        en: { t: 'Rice husk ash', m: '550–650 °C', d: 'Controlled calcination leaves silica-rich amorphous ash.' } },
+      { id: { t: 'Ekstraksi silika', m: 'NaOH → Na₂SiO₃', d: 'Larutkan abu dalam NaOH hangat membentuk natrium silikat.' },
+        en: { t: 'Silica extraction', m: 'NaOH → Na₂SiO₃', d: 'Warm NaOH dissolves ash into liquid sodium silicate.' } },
+      { id: { t: 'Campur alumina', m: 'Rasio Si / Al', d: 'Tambahkan sumber alumina sesuai rasio kerangka zeolit target.' },
+        en: { t: 'Add alumina', m: 'Si / Al ratio', d: 'Add an alumina source to match target framework ratio.' } },
+      { id: { t: 'Hidrotermal', m: 'Kristalisasi', d: 'Pemanasan tertutup menumbuhkan kristal; cuci & netralkan limbah di lab.' },
+        en: { t: 'Hydrothermal', m: 'Crystallization', d: 'Sealed heating grows crystals; neutralize rinse waste in the lab.' } },
+      { id: { t: 'Pelet & uji lab', m: 'FTIR / SSA', d: 'Cetak jadi pelet berpengikat pati/kitosan sebelum dipasang di bak filter.' },
+        en: { t: 'Pellet & test', m: 'FTIR / AAS', d: 'Bind powder into pellets before loading into the filter bay.' } },
     ],
   },
 };
@@ -688,45 +701,41 @@ function renderHuskPage() {
         <div class="pipe-detail">
           <strong>${stepIdx + 1}. ${cur.t} (${cur.m}):</strong> ${cur.d}
         </div>
-        <div class="doc-grid">
+        <div class="doc-grid four">
           <figure class="doc-card">
-            <img src="./assets/rice_husk.jpg" alt="${isEn() ? 'Raw dry rice husk pile' : 'Tumpukan sekam padi kering mentah'}" loading="lazy" />
+            <img src="./assets/rice_husk.jpg" alt="${isEn() ? 'Raw dry rice husk' : 'Sekam padi kering'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? '1. Raw dry rice husk' : '1. Sekam padi kering'}</strong>
-              ${isEn() ? 'Milling byproduct (>6,500 t/yr in Rancaekek) used as carbon + SiO₂ feedstock.' : 'Limbah penggilingan (>6.500 t/th di Rancaekek), bahan baku karbon dan silika.'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ARice_husk.jpg" target="_blank" rel="noopener">GST HBK / Wikimedia Commons</a> (Public Domain)</span>
+              <strong>${isEn() ? '1. Dry rice husk' : '1. Sekam kering'}</strong>
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3ARice_husk.jpg" target="_blank" rel="noopener">GST HBK · PD</a></span>
             </figcaption>
           </figure>
           <figure class="doc-card">
-            <img src="./assets/husk_kiln.jpg" alt="${isEn() ? 'Closed smoldering rice husk pyrolysis mound with chimney' : 'Pirolisis tertutup sekam padi dengan cerobong asap'}" loading="lazy" />
+            <img src="./assets/husk_kiln.jpg" alt="${isEn() ? 'Closed pyrolysis kiln' : 'Tungku pirolisis tertutup'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? '2. Low-oxygen pyrolysis (chimney kiln)' : '2. Pirolisis minim oksigen (tungku cerobong)'}</strong>
-              ${isEn() ? 'Controlled heating (400–500 °C) prevents white ash and keeps carbon pores open.' : 'Pemanasan terkontrol (400–500 °C) menjaga pori karbon tidak habis menjadi abu.'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3A%E3%83%A2%E3%83%9F%E3%82%AC%E3%83%A9%E3%81%8F%E3%82%93%E7%82%AD%E3%81%A5%E3%81%8F%E3%82%8A.jpg" target="_blank" rel="noopener">Komoro no kaze / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+              <strong>${isEn() ? '2. Closed pyrolysis' : '2. Pirolisis tertutup'}</strong>
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3A%E3%83%A2%E3%83%9F%E3%82%AC%E3%83%A9%E3%81%8F%E3%82%93%E7%82%AD%E3%81%A5%E3%81%8F%E3%82%8A.jpg" target="_blank" rel="noopener">Komoro no kaze · CC</a></span>
             </figcaption>
           </figure>
           <figure class="doc-card">
-            <img src="./assets/rice_husk_biochar.jpg" alt="${isEn() ? 'Black porous rice husk biochar' : 'Biochar sekam padi hitam berpori'}" loading="lazy" />
+            <img src="./assets/rice_husk_biochar.jpg" alt="${isEn() ? 'Black porous rice husk biochar' : 'Biochar sekam padi hitam'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? '3. Porous black rice-husk biochar (~32% yield)' : '3. Biochar sekam padi hitam (~32% rendemen)'}</strong>
-              ${isEn() ? 'Rich in silica (35–45% SiO₂) with porous carbon surfaces for dye capture and Cr(VI) reduction.' : 'Kaya silika (35–45% SiO₂) dengan pori karbon untuk menyerap warna dan reduksi Cr(VI).'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3ARice_Husk_Biochar.jpg" target="_blank" rel="noopener">Mukteshwaraiyya / Wikimedia Commons</a> (CC BY-SA 4.0)</span>
+              <strong>${isEn() ? '3. Black biochar' : '3. Biochar hitam'}</strong>
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3ARice_Husk_Biochar.jpg" target="_blank" rel="noopener">Mukteshwaraiyya · CC</a></span>
             </figcaption>
           </figure>
           <figure class="doc-card">
-            <img src="./assets/zeolite_natural.jpg" alt="${isEn() ? 'Natural clinoptilolite zeolite mineral specimen' : 'Spesimen mineral zeolit alam klinoptilolit'}" loading="lazy" />
+            <img src="./assets/zeolite_natural.jpg" alt="${isEn() ? 'Natural clinoptilolite zeolite' : 'Mineral zeolit alam'}" loading="lazy" />
             <figcaption class="doc-cap">
-              <strong>${isEn() ? '4. Natural zeolite (clinoptilolite mineral)' : '4. Zeolit alam (klinoptilolit)'}</strong>
-              ${isEn() ? 'Crushed to 1–2 mm granules (never loose powder) inside 0.5–0.8 mm mesh bags for Pb²⁺/Cr³⁺ exchange.' : 'Digiling menjadi granul 1–2 mm (bukan bubuk lepas) dalam kantong jaring untuk tukar ion Pb²⁺/Cr³⁺.'}
-              <span class="doc-credit">${isEn() ? 'Photo:' : 'Foto:'} <a href="https://commons.wikimedia.org/wiki/File%3AClinoptilolite_subgroup%2C_Quartz%2C_Calcite-996888.jpg" target="_blank" rel="noopener">Kelly Nash / Wikimedia Commons</a> (CC BY 3.0)</span>
+              <strong>${isEn() ? '4. Natural zeolite' : '4. Zeolit alam'}</strong>
+              <span class="doc-credit"><a href="https://commons.wikimedia.org/wiki/File%3AClinoptilolite_subgroup%2C_Quartz%2C_Calcite-996888.jpg" target="_blank" rel="noopener">Kelly Nash · CC</a></span>
             </figcaption>
           </figure>
         </div>
       </div>
 
       <div class="ed-card">
-        <h2>${isEn() ? 'Cross-section inside the filter tank' : 'Penampang 3 lapis di dalam bak filter'}</h2>
-        <p>${isEn() ? 'Filtered irrigation water flows left to right through three modular mesh bags after passing the Smart AutoGate.' : 'Air irigasi melewati tiga kantong jaring berurutan dari kiri ke kanan setelah melewati pintu air otomatis.'}</p>
+        <h2>${isEn() ? 'Inside the 3-layer filter tank' : 'Penampang bak filter 3 lapis'}</h2>
+        <p>${isEn() ? 'Water flows left to right through three mesh cartridges.' : 'Air melewati tiga kantong jaring berurutan setelah pintu air.'}</p>
         <div class="filter-svg-box">
           <svg viewBox="0 0 800 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Penampang bak filter Biochar Zeolit Kitosan">
             <rect x="20" y="68" width="90" height="44" fill="#c78b84" opacity="0.65" />
@@ -759,19 +768,27 @@ function renderHuskPage() {
         <div class="cta-row" style="margin:12px 0 0">
           <button class="btn-moss" id="huskJump3d">${isEn() ? 'Inspect Filter in 3D' : 'Lihat Bak Filter di 3D'}</button>
         </div>
-        <div class="faq-grid">
-          <div class="faq-box">
-            <h3>${isEn() ? 'Why does zeolite not wash away?' : 'Kenapa zeolit tidak hanyut terbawa arus?'}</h3>
-            <p>${isEn()
-              ? 'Zeolite is never poured in as loose powder. It is graded into 1–2 mm granules (or starch/chitosan-bonded pellets when using lab-synthesized zeolite powder), packed inside 0.5–0.8 mm mesh cartridge bags held within perforated baffle baskets so water flows through three layers in order without flushing the media downstream.'
-              : 'Zeolit tidak dituang sebagai bubuk lepas. Media memakai granul 1–2 mm (atau pelet berpengikat pati/kitosan jika memakai bubuk zeolit sintetis lab), dikemas dalam kantong jaring (mesh) 0,5–0,8 mm di dalam keranjang bersekat berlubang agar air melewati tiga lapis berurutan tanpa menghanyutkan isi filter.'}</p>
-          </div>
-          <div class="faq-box">
-            <h3>${isEn() ? 'What happens when the filter saturates?' : 'Bagaimana jika filter mulai jenuh atau habis?'}</h3>
-            <p>${isEn()
-              ? 'Filter life lasts longer because the sluice gate already blocks peak dumping surges. When exit color rises or flow slows down, Mitra Cai swaps the mesh bag in ~5 minutes. In the village route, spent bags are dried for controlled stabilization or DLH-assisted disposal (never dumped onto paddy soil); a centralized lab can regenerate ion-exchange zeolite with NaCl solution.'
-              : 'Umur filter lebih panjang karena pintu otomatis sudah menahan gelombang limbah pekat. Saat warna keluar mulai naik atau aliran melambat, kantong jaring diganti dalam ±5 menit. Di jalur desa, kantong jenuh dikeringkan untuk stabilisasi terkendali atau diserahkan lewat mitra DLH (tidak dibuang ke sawah); unit terpusat/lab dapat meregenerasi zeolit dengan larutan NaCl.'}</p>
-          </div>
+        <div class="qa-stack">
+          <details class="qa-acc">
+            <summary>${isEn() ? 'Why does zeolite not wash away?' : 'Kenapa zeolit tidak hanyut terbawa arus?'}</summary>
+            <div class="qa-body">
+              <ul class="ed-list">
+                ${isEn()
+                  ? '<li><strong>Granules / pellets:</strong> Graded to 1–2 mm (or starch/chitosan pellets if using lab powder), never loose dust.</li><li><strong>Mesh cartridges:</strong> Sealed in 0.5–0.8 mm mesh bags inside perforated baffle baskets.</li>'
+                  : '<li><strong>Granul / pelet:</strong> Memakai ukuran 1–2 mm (atau pelet pati/kitosan jika serbuk lab), bukan bubuk lepas.</li><li><strong>Kantong jaring:</strong> Dikemas dalam mesh 0,5–0,8 mm di dalam keranjang bersekat berlubang.</li>'}
+              </ul>
+            </div>
+          </details>
+          <details class="qa-acc">
+            <summary>${isEn() ? 'What happens when the filter saturates?' : 'Bagaimana jika filter mulai jenuh?'}</summary>
+            <div class="qa-body">
+              <ul class="ed-list">
+                ${isEn()
+                  ? '<li><strong>5-minute swap:</strong> Gate blocks peak dumping so media lasts longer; lift out bags when color rises or flow slows.</li><li><strong>Safe end-of-life:</strong> Dry for stabilization or DLH disposal (never dump on fields); centralized labs can regenerate with NaCl.</li>'
+                  : '<li><strong>Ganti ±5 menit:</strong> Pintu otomatis menahan gelombang limbah pekat; angkat kantong saat warna keluar naik atau aliran melambat.</li><li><strong>Akhir pakai aman:</strong> Keringkan untuk stabilisasi atau serah terima DLH (bukan ke sawah); lab terpusat dapat regenerasi NaCl.</li>'}
+              </ul>
+            </div>
+          </details>
         </div>
       </div>
 
