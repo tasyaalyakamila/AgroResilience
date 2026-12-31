@@ -372,9 +372,10 @@ function renderIntroPage() {
         <button class="btn-secondary" id="introPoster">${d.ctaPoster}</button>
       </div>
 
-      <div class="stat-grid">
+      <div class="stat-grid" style="margin-bottom:8px">
         ${d.stats.map(([v, l]) => `<div class="stat-card"><div class="stat-val">${v}</div><div class="stat-lbl">${l}</div></div>`).join('')}
       </div>
+      <p class="source-note" style="margin-bottom:24px">${d.statsSource}</p>
 
       <div class="ed-card">
         <h2>${d.mapTitle}</h2>
@@ -467,6 +468,7 @@ function renderIntroPage() {
             <div class="yield-bar" style="width:46%;background:#962e2a"></div>
           </div>
         </div>
+        <p class="source-note" style="margin-top:8px">${d.yieldSource}</p>
       </div>
 
       <div class="ed-card">
@@ -477,12 +479,13 @@ function renderIntroPage() {
         <details class="qa-acc" style="margin-top:12px">
           <summary>${d.cmpTitle}</summary>
           <div class="qa-body">
-            <table class="data-table" style="margin-bottom:0">
+            <table class="data-table" style="margin-bottom:6px">
               <thead><tr>${d.cmpHeaders.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
               <tbody>
                 ${d.cmpRows.map((r, i) => `<tr class="${i === 3 ? 'highlight-row' : ''}">${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}
               </tbody>
             </table>
+            <p class="source-note">${d.cmpNote}</p>
           </div>
         </details>
       </div>
@@ -593,8 +596,8 @@ function renderHowPage() {
             <div class="qa-body">
               <ul class="ed-list">
                 ${isEn()
-                  ? '<li><strong>No flooding:</strong> Waste continues down the main river; an overflow spillway returns rain runoff, and the filter catches 10–15 s residue.</li><li><strong>Auto-reopen:</strong> Upstream bypass keeps sensing and reopens after score 0–1 holds for 15–30 min (plus manual PIN override).</li><li><strong>DLH authority:</strong> Students/device never issue fines; RGB/pH/TDS logs go to DLH for official inspection (PermenLHK P.16/2019 & PP 22/2021).</li>'
-                  : '<li><strong>Anti-meluap:</strong> Limbah tetap mengalir di sungai utama; pelimpah overflow membuang air hujan, sisa 10–15 dtk ditahan filter.</li><li><strong>Buka otomatis:</strong> Pipa bypass hulu terus memantau dan membuka pintu saat skor 0–1 stabil 15–30 mnt (ada PIN manual).</li><li><strong>Kewenangan DLH:</strong> Alat/mahasiswa tidak memberi denda; log RGB/pH/TDS diserahkan ke DLH (PermenLHK P.16/2019 & PP 22/2021).</li>'}
+                  ? '<li><strong>No flooding:</strong> Waste continues down the main river; an overflow spillway returns rain runoff, and the filter catches 10–15 s residue.</li><li><strong>Auto-reopen:</strong> Upstream bypass keeps sensing and reopens after score 0–1 holds for 15–30 min (plus manual PIN override).</li><li><strong>DLH authority:</strong> Students/device never issue fines; RGB/pH/TDS logs go to DLH for official inspection (Permen LHK P.16/2019 & PP 22/2021).</li>'
+                  : '<li><strong>Anti-meluap:</strong> Limbah tetap mengalir di sungai utama; pelimpah overflow membuang air hujan, sisa 10–15 dtk ditahan filter.</li><li><strong>Buka otomatis:</strong> Pipa bypass hulu terus memantau dan membuka pintu saat skor 0–1 stabil 15–30 mnt (ada PIN manual).</li><li><strong>Kewenangan DLH:</strong> Alat/mahasiswa tidak memberi denda; log RGB/pH/TDS diserahkan ke DLH (Permen LHK P.16/2019 & PP 22/2021).</li>'}
               </ul>
             </div>
           </details>
@@ -676,9 +679,10 @@ const POSTER_REFS = [
   'Badan Pengawas Obat dan Makanan Republik Indonesia. (2022). Peraturan BPOM Nomor 9 Tahun 2022 tentang Persyaratan Cemaran Logam Berat dalam Pangan Olahan. Jakarta: BPOM RI.',
   'Badan Pusat Statistik Kabupaten Bandung. (2024). Kecamatan Rancaekek Dalam Angka 2024 (No. Katalog 1102001.3204110; No. Publikasi 32040.24023). Soreang: BPS Kabupaten Bandung.',
   'Badan Standardisasi Nasional. (2009). SNI 7387:2009: Batas Maksimum Cemaran Logam Berat dalam Pangan. Jakarta: BSN.',
+  'Chen, W., & Li, H. (2018). Cost-effectiveness analysis for soil heavy metal contamination treatments. Water, Air, & Soil Pollution, 229(4), 126. https://doi.org/10.1007/s11270-018-3784-3',
   'Doondani, P., Gomase, V., Saravanan, D., & Jugade, R. M. (2022). Chitosan coated cotton-straw-biochar as an admirable adsorbent for reactive red dye. Results in Engineering, 15, 100515. https://doi.org/10.1016/j.rineng.2022.100515',
   'Kementerian Koordinator Bidang Perekonomian RI. (2024). Laporan Pencapaian Tujuan Pembangunan Berkelanjutan (TPB/SDGs) Indonesia 2024. Jakarta: Kemenko Perekonomian RI.',
-  'Kementerian Lingkungan Hidup dan Kehutanan RI. (2019). PermenLHK Nomor P.16/MENLHK/SETJEN/KUM.1/4/2019 tentang Baku Mutu Air Limbah Industri Tekstil. Jakarta: KLHK.',
+  'Kementerian Lingkungan Hidup dan Kehutanan RI. (2019). Permen LHK Nomor P.16/MENLHK/SETJEN/KUM.1/4/2019 tentang Baku Mutu Air Limbah Industri Tekstil. Jakarta: KLHK.',
   'Kementerian Pertanian RI. (2023). Rencana Strategis Peningkatan Produksi Pangan dan Pemulihan Lahan Pertanian Kritis 2024–2029. Jakarta: Kementan RI.',
   'Khalil, U., Shakoor, M. B., Ali, S., Rizwan, M., Alyemeni, M. N., & Wijaya, L. (2020). Adsorption-reduction performance of tea waste and rice husk biochars for Cr(VI) elimination from wastewater. Journal of Saudi Chemical Society, 24(11), 799–810. https://doi.org/10.1016/j.jscs.2020.07.001',
   'Komarawidjaja, W. (2016). Sebaran limbah cair industri tekstil dan dampaknya di beberapa desa Kecamatan Rancaekek Kabupaten Bandung. Jurnal Teknologi Lingkungan, 17(2), 118–125. https://doi.org/10.29122/jtl.v17i2.1045',
@@ -687,6 +691,7 @@ const POSTER_REFS = [
   'Pemerintah Republik Indonesia. (2024). Asta Cita: 8 Misi Menuju Indonesia Emas 2045. Jakarta: Kabinet Merah Putih.',
   'Pode, R. (2016). Potential applications of rice husk ash waste from rice husk biomass power plant. Renewable and Sustainable Energy Reviews, 53, 1468–1485. https://doi.org/10.1016/j.rser.2015.09.051',
   'Raditya, M., Pratama, I. P. E. W., Bagastyo, A. Y., Nurhayati, E., & Kalahari, B. (2024). Wastewater monitoring system in the textile industry. Bulletin of Electrical Engineering and Informatics, 13(5). https://doi.org/10.11591/eei.v13i5.7220',
+  'Wan, X.-M., Lei, M., & Chen, T.-B. (2016). Cost-benefit calculation of phytoremediation technology for heavy-metal-contaminated soil. Science of the Total Environment, 563–564, 796–802. https://doi.org/10.1016/j.scitotenv.2015.12.080',
   'Wibowo, E., Rokhmat, M., Sutisna, Murniati, R., Khairurrijal, & Abdullah, M. (2017). Identification of natural zeolite from Sukabumi, West Java, Indonesia: structure, chemical composition, morphology and molecular vibration. Materials Research Express, 4(6), 064002. https://doi.org/10.1088/2053-1591/aa731d',
 ];
 
