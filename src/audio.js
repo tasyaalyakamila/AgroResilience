@@ -49,6 +49,11 @@ export class AgroAudio {
     this.birdTimer = null;
     this.buzzerTimer = null;
     this.buzzerOn = false;
+    this.buzzerMuted = false;
+    this.buzzerCount = 0;
+    this.maxBuzzerBeeps = 6;
+    this.buzzerState = 'off'; // 'off' | 'ringing' | 'silenced'
+    this.onBuzzerChange = null;
   }
 
   ensureContext() {
@@ -198,35 +203,91 @@ export class AgroAudio {
 
   setState(scenario, gateClosed, level = 'AMAN', isRaining = false) {
     const gateChanged = this.gateClosed !== gateClosed;
+    const enteringDanger = level === 'BAHAYA' && (this.level !== 'BAHAYA' || this.scenario !== scenario);
+    const returningSafe = level === 'AMAN' && this.level === 'BAHAYA';
     this.scenario = scenario;
     this.isRaining = isRaining;
     this.gateClosed = gateClosed;
     this.level = level;
+    if (enteringDanger) {
+      this.buzzerMuted = false;
+      this.buzzerCount = 0;
+    }
+    if (level !== 'BAHAYA') {
+      this.buzzerMuted = false;
+      this.buzzerCount = 0;
+      this.setBuzzerState('off');
+    }
     if (this.enabled && this.ctx) {
       this.applyMix();
       if (gateChanged) this.playGateMove(gateClosed);
+      if (returningSafe) this.playReopenChime();
       this.updateBuzzerLoop();
     } else {
       this.stopBuzzerLoop();
+      if (level === 'BAHAYA') this.setBuzzerState('silenced');
     }
   }
 
-  // Authentic 5V active-piezo buzzer cadence (beep-beep-beep ~2.35 kHz) when level === 'BAHAYA'
+  setBuzzerState(next) {
+    if (this.buzzerState === next) return;
+    this.buzzerState = next;
+    if (typeof this.onBuzzerChange === 'function') this.onBuzzerChange(next);
+  }
+
+  muteBuzzer() {
+    this.buzzerMuted = true;
+    this.stopBuzzerLoop();
+    this.setBuzzerState(this.level === 'BAHAYA' ? 'silenced' : 'off');
+  }
+
+  // Realistic active-piezo cadence: 6 sharp beeps (~2.5 s) while the gate closes,
+  // then auto-silences so it does not drain battery or disturb villagers all night.
   updateBuzzerLoop() {
-    if (this.enabled && this.level === 'BAHAYA') {
-      if (this.buzzerTimer) return;
+    if (this.enabled && this.level === 'BAHAYA' && !this.buzzerMuted) {
+      if (this.buzzerTimer || this.buzzerCount >= this.maxBuzzerBeeps) {
+        if (this.buzzerCount >= this.maxBuzzerBeeps) this.setBuzzerState('silenced');
+        return;
+      }
+      this.setBuzzerState('ringing');
       const fireBeep = () => {
-        if (!this.enabled || !this.ctx || this.level !== 'BAHAYA') {
+        if (!this.enabled || !this.ctx || this.level !== 'BAHAYA' || this.buzzerMuted) {
           this.stopBuzzerLoop();
+          this.setBuzzerState(this.level === 'BAHAYA' ? 'silenced' : 'off');
           return;
         }
         this.playPiezoPulse(2380, 0.16, 0.09);
+        this.buzzerCount += 1;
+        if (this.buzzerCount >= this.maxBuzzerBeeps) {
+          this.stopBuzzerLoop();
+          this.setBuzzerState('silenced');
+        }
       };
       fireBeep();
-      this.buzzerTimer = setInterval(fireBeep, 420);
+      if (this.buzzerCount < this.maxBuzzerBeeps) {
+        this.buzzerTimer = setInterval(fireBeep, 420);
+      }
     } else {
       this.stopBuzzerLoop();
+      this.setBuzzerState(this.level === 'BAHAYA' ? 'silenced' : 'off');
     }
+  }
+
+  playReopenChime() {
+    if (!this.enabled || !this.ctx || !this.master) return;
+    const now = this.ctx.currentTime;
+    [660, 880].forEach((freq, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.14);
+      g.gain.setValueAtTime(0.0001, now + i * 0.14);
+      g.gain.linearRampToValueAtTime(0.045, now + i * 0.14 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.22);
+      osc.connect(g).connect(this.master);
+      osc.start(now + i * 0.14);
+      osc.stop(now + i * 0.14 + 0.24);
+    });
   }
 
   stopBuzzerLoop() {

@@ -956,16 +956,32 @@ function renderTabs() {
   }
 }
 
+function updatePhonePushBanner() {
+  const push = document.getElementById('phonePush');
+  const txt = document.getElementById('phonePushText');
+  const btn = document.getElementById('btnTestBuzzerPush');
+  if (!push || !txt || !btn) return;
+  push.hidden = state.level !== 'BAHAYA';
+  if (state.level !== 'BAHAYA') return;
+  if (audio.buzzerState === 'ringing') {
+    txt.textContent = isEn() ? 'BUZZER ON — Closing gate' : 'BUZZER AKTIF — Pintu menutup';
+    btn.textContent = isEn() ? 'Mute' : 'Bisukan';
+  } else {
+    txt.textContent = isEn() ? 'SILENCED — Gate closed · LED on' : 'SENYAP — Pintu tertutup · LED aktif';
+    btn.textContent = isEn() ? 'Test' : 'Tes';
+  }
+}
+
+audio.onBuzzerChange = () => updatePhonePushBanner();
+
 function renderInspector() {
   const body = state.view === 'webapp'
     ? document.getElementById('phoneBody')
     : document.getElementById('inspectorBody');
   // Update phone status clock & danger push alert banner
-  const push = document.getElementById('phonePush');
   const s = SCENARIOS[state.scenario];
   document.getElementById('phoneClock').textContent = s ? s.time.replace(' WIB', '') : '10:30';
-  push.hidden = state.level !== 'BAHAYA';
-  document.getElementById('phonePushText').textContent = isEn() ? 'BUZZER ON — Gate closed' : 'BUZZER AKTIF — Pintu ditutup';
+  updatePhonePushBanner();
 
   if (state.tab === 'parts') return renderPartsTab(body);
   if (state.tab === 'pinout') return renderPinoutTab(body);
@@ -1327,7 +1343,14 @@ document.getElementById('btnSound').onclick = () => {
   applyStaticLabels();
   showToast(state.soundOn ? (isEn() ? 'Ambient sound on' : 'Suara alam aktif') : (isEn() ? 'Sound off' : 'Suara dimatikan'));
 };
-document.getElementById('btnTestBuzzerPush').onclick = () => audio.testBuzzer();
+document.getElementById('btnTestBuzzerPush').onclick = () => {
+  if (audio.buzzerState === 'ringing') {
+    audio.muteBuzzer();
+    showToast(isEn() ? 'Alarm silenced (gate stays closed)' : 'Alarm disenyapkan (pintu tetap tertutup)');
+  } else {
+    audio.testBuzzer();
+  }
+};
 
 document.querySelectorAll('[data-version]').forEach((b) => {
   b.onclick = () => {
