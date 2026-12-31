@@ -1,4 +1,4 @@
-// Core data for AGRO-RESILIENCE (Pilmapres 2026) — bilingual & trimmed of filler copy.
+// Core data for AGRO-RESILIENCE (Pilmapres 2027) — bilingual & trimmed of filler copy.
 
 export const VERSIONS = {
   v1: {

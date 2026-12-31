@@ -250,7 +250,6 @@ function applyStaticLabels() {
   document.getElementById('navSim').textContent = L.navSim;
   document.getElementById('navPoster').textContent = L.navPoster;
   document.getElementById('posterLbTitle').textContent = L.poster.lbTitle;
-  document.getElementById('posterLbDownload').textContent = L.poster.downloadPdf;
   document.getElementById('btnClosePosterLb').textContent = L.poster.closeLb;
   document.getElementById('phoneCaption').textContent = L.phoneHint;
   document.getElementById('btnTestBuzzerPush').textContent = isEn() ? 'Test' : 'Tes';
@@ -698,22 +697,19 @@ function renderPosterPage() {
     <div class="editorial-wrap poster-wrap">
       <p class="kicker">${p.kicker}</p>
       <h2 class="ed-title">${p.title}</h2>
-      <p class="ed-lead">${p.lead}</p>
       <div class="cta-row">
         <button class="btn-primary" id="btnZoomPoster" type="button">${p.zoomBtn}</button>
-        <a class="btn-moss btn-link" href="./assets/AgroResilience_GK_2026_60x80cm.pdf" download="AgroResilience_GK_2026_60x80cm.pdf">${p.downloadPdf}</a>
-        <a class="btn-secondary btn-link" href="./assets/poster-gk-2026.png" download="AgroResilience_GK_2026_Preview.png">${p.downloadPng}</a>
         <button class="btn-secondary" id="posterTo3d" type="button">${p.open3d}</button>
         <button class="btn-secondary" id="posterToSim" type="button">${p.openSim}</button>
       </div>
 
-      <div class="stat-grid">
+      <div class="stat-grid three-cols">
         ${p.specs.map(([k, v]) => `<div class="stat-card"><div class="stat-lbl">${k}</div><div class="stat-val" style="font-size:17px;margin-top:4px">${v}</div></div>`).join('')}
       </div>
 
       <div class="ed-card poster-frame-card">
         <button class="poster-img-trigger" id="posterImgTrigger" type="button" aria-label="${p.zoomBtn}">
-          <img src="./assets/poster-gk-2026.png" alt="${p.title}" loading="eager" />
+          <img src="./assets/poster-gk-2027.png" alt="${p.title}" loading="eager" />
           <span class="poster-zoom-badge">${p.zoomBtn}</span>
         </button>
         <p class="poster-caption-note">${p.hint}</p>
@@ -1111,7 +1107,7 @@ function renderBomTab(el) {
     <button class="btn-primary" id="btnExportBom" style="width:100%">${t().bomExport}</button>`;
   el.querySelector('#btnExportBom').onclick = () => {
     const csv = ['Komponen,Fungsi,V1,V2', ...BOM_DATA.map((b) => `"${b.name}","${b.fn}","${b.v1}","${b.v2}"`)].join('\n');
-    downloadText('AGRO-RESILIENCE_BOM_2026.csv', csv);
+    downloadText('AGRO-RESILIENCE_BOM_2027.csv', csv);
     showToast('BOM exported (.csv)');
   };
 }
