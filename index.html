@@ -33,6 +33,7 @@
             <button class="seg-btn" data-view="husk" id="navHusk">Pengolahan</button>
             <button class="seg-btn" data-view="workbench" id="nav3d">3D Alat</button>
             <button class="seg-btn" data-view="webapp" id="navSim">Simulasi Web</button>
+            <button class="seg-btn" data-view="poster" id="navPoster">Poster GK</button>
           </div>
           <div class="segmented" role="tablist" id="versionSwitcher" hidden>
             <button class="seg-btn active" data-version="v1" id="btnVerV1">V1 Lapangan</button>
@@ -66,6 +67,9 @@
 
       <!-- Editorial View: Pengolahan Sekam Padi -->
       <div class="page-scroll" id="pageHusk" hidden></div>
+
+      <!-- Editorial View: Poster Gagasan Kreatif -->
+      <div class="page-scroll" id="pagePoster" hidden></div>
 
       <!-- Split 3D + Inspector Workspace (shared by 3D Alat & Simulasi Web) -->
       <main class="workspace" id="workspaceRoot" hidden>
@@ -197,6 +201,19 @@
           <button class="fc-close" id="btnCloseHelp" aria-label="Tutup">×</button>
         </div>
         <div class="modal-body" id="helpBody"></div>
+      </div>
+    </div>
+
+    <div class="poster-lightbox" id="posterLightbox" hidden>
+      <div class="poster-lb-bar">
+        <span id="posterLbTitle">Poster GK Pilmapres 2026 — AGRO-RESILIENCE (60 × 80 cm)</span>
+        <div class="poster-lb-actions">
+          <a class="btn-moss" id="posterLbDownload" href="./assets/AgroResilience_GK_2026_60x80cm.pdf" download="AgroResilience_GK_2026_60x80cm.pdf">Unduh PDF (60×80 cm)</a>
+          <button class="btn-outline" id="btnClosePosterLb" type="button">Tutup ×</button>
+        </div>
+      </div>
+      <div class="poster-lb-stage" id="posterLbStage">
+        <img src="./assets/poster-gk-2026.png" alt="Poster Gagasan Kreatif AGRO-RESILIENCE Pilmapres 2026" />
       </div>
     </div>
 

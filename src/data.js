@@ -254,8 +254,8 @@ export const GUIDE_TEXT = {
     ],
     riceTitle: 'Rancangan Demplot 0,5 ha',
     riceRows: [
-      ['Perlakuan (0,25 ha)', 'Biochar-Zeosilika 2–3 ton/ha', 'Target residu ↓ 30–50% vs kontrol'],
-      ['Kontrol (0,25 ha)', 'Tanpa komposit', 'Pembanding uji SSA lab UPI'],
+      ['Perlakuan (0,25 ha)', 'Biochar-Zeosilika 2–3 ton/ha', 'Target bobot panen naik vs kontrol'],
+      ['Kontrol (0,25 ha)', 'Tanpa komposit', 'Pembanding panen gabah lapangan'],
       ['Fokus SDGs', 'SDG 2 & SDG 12', 'Pangan aman & limbah sirkular'],
     ],
   },
@@ -270,8 +270,8 @@ export const GUIDE_TEXT = {
     ],
     riceTitle: 'Rancangan Demplot 0,5 ha',
     riceRows: [
-      ['Perlakuan (0,25 ha)', 'Biochar-Zeosilika 2–3 ton/ha', 'Targét résidu ↓ 30–50%'],
-      ['Kontrol (0,25 ha)', 'Teu nganggo komposit', 'Pambanding uji lab UPI'],
+      ['Perlakuan (0,25 ha)', 'Biochar-Zeosilika 2–3 ton/ha', 'Targét hasil panén naék vs kontrol'],
+      ['Kontrol (0,25 ha)', 'Teu nganggo komposit', 'Pambanding bobot gabah lapangan'],
       ['Fokus SDGs', 'SDG 2 & SDG 12', 'Pangan aman & limbah sirkular'],
     ],
   },
@@ -286,8 +286,8 @@ export const GUIDE_TEXT = {
     ],
     riceTitle: '0.5 ha Test Plot Layout',
     riceRows: [
-      ['Treated (0.25 ha)', 'Biochar-Zeosilica 2–3 t/ha', 'Target: 30–50% lower residue'],
-      ['Control (0.25 ha)', 'No amendment', 'Baseline for UPI AAS lab test'],
+      ['Treated (0.25 ha)', 'Biochar-Zeosilica 2–3 t/ha', 'Target: higher grain yield vs control'],
+      ['Control (0.25 ha)', 'No amendment', 'Field harvest comparison baseline'],
       ['SDG Focus', 'SDG 2 & SDG 12', 'Safe food & circular waste'],
     ],
   },

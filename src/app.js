@@ -248,6 +248,10 @@ function applyStaticLabels() {
   document.getElementById('navHusk').textContent = L.navHusk;
   document.getElementById('nav3d').textContent = L.nav3d;
   document.getElementById('navSim').textContent = L.navSim;
+  document.getElementById('navPoster').textContent = L.navPoster;
+  document.getElementById('posterLbTitle').textContent = L.poster.lbTitle;
+  document.getElementById('posterLbDownload').textContent = L.poster.downloadPdf;
+  document.getElementById('btnClosePosterLb').textContent = L.poster.closeLb;
   document.getElementById('phoneCaption').textContent = L.phoneHint;
   document.getElementById('btnTestBuzzerPush').textContent = isEn() ? 'Test' : 'Tes';
   document.getElementById('btnVerV1').textContent = L.verV1;
@@ -302,6 +306,7 @@ function showView(view, camPreset = null) {
   document.getElementById('pageIntro').hidden = view !== 'intro';
   document.getElementById('pageHow').hidden = view !== 'how';
   document.getElementById('pageHusk').hidden = view !== 'husk';
+  document.getElementById('pagePoster').hidden = view !== 'poster';
   document.getElementById('workspaceRoot').hidden = !isSplit;
   document.getElementById('versionSwitcher').hidden = !isSplit;
   document.getElementById('btnBackdrop').hidden = !isSplit;
@@ -311,6 +316,7 @@ function showView(view, camPreset = null) {
   if (view === 'intro') renderIntroPage();
   if (view === 'how') renderHowPage();
   if (view === 'husk') renderHuskPage();
+  if (view === 'poster') renderPosterPage();
   if (isSplit) {
     renderTabs();
     renderInspector();
@@ -364,6 +370,7 @@ function renderIntroPage() {
         <button class="btn-primary" id="introHow">${d.ctaHow}</button>
         <button class="btn-moss" id="intro3d">${d.cta3d}</button>
         <button class="btn-secondary" id="introSim">${d.ctaSim}</button>
+        <button class="btn-secondary" id="introPoster">${d.ctaPoster}</button>
       </div>
 
       <div class="stat-grid">
@@ -487,6 +494,7 @@ function renderIntroPage() {
   el.querySelector('#introHow').onclick = () => showView('how');
   el.querySelector('#intro3d').onclick = () => showView('workbench', 'iso');
   el.querySelector('#introSim').onclick = () => showView('webapp', 'iso');
+  el.querySelector('#introPoster').onclick = () => showView('poster');
 }
 
 function renderHowPage() {
@@ -645,25 +653,89 @@ const HUSK_ROUTES = {
     ],
   },
   lab: {
-    label: { id: 'Jalur Lab (Zeolit Sintetis)', en: 'Lab Route (Synthetic Zeolite)' },
+    label: { id: 'Uji Kolom & Akhir Pakai', en: 'Column Test & End-of-Life' },
     note: {
-      id: 'Jalur opsional kampus untuk mengubah abu sekam jadi zeolit sintetis; limbah cucian dinetralkan di lab.',
-      en: 'Optional campus route turning husk ash into synthetic zeolite; alkaline rinse water is neutralized in the lab.',
+      id: 'Alur uji aliran kolom filter memakai 4 sensor air di Bulan 2 serta penanganan kantong jenuh secara aman bersama mitra DLH.',
+      en: 'Month 2 column flow checks with the four water sensors plus controlled handling of spent filter bags with DLH partners.',
     },
     steps: [
-      { id: { t: 'Abu sekam (RHA)', m: '550–650 °C', d: 'Kalsinasi terkendali menyisakan abu berkadar SiO₂ amorf tinggi.' },
-        en: { t: 'Rice husk ash', m: '550–650 °C', d: 'Controlled calcination leaves silica-rich amorphous ash.' } },
-      { id: { t: 'Ekstraksi silika', m: 'NaOH → Na₂SiO₃', d: 'Larutkan abu dalam NaOH hangat membentuk natrium silikat.' },
-        en: { t: 'Silica extraction', m: 'NaOH → Na₂SiO₃', d: 'Warm NaOH dissolves ash into liquid sodium silicate.' } },
-      { id: { t: 'Campur alumina', m: 'Rasio Si / Al', d: 'Tambahkan sumber alumina sesuai rasio kerangka zeolit target.' },
-        en: { t: 'Add alumina', m: 'Si / Al ratio', d: 'Add an alumina source to match target framework ratio.' } },
-      { id: { t: 'Hidrotermal', m: 'Kristalisasi', d: 'Pemanasan tertutup menumbuhkan kristal; cuci & netralkan limbah di lab.' },
-        en: { t: 'Hydrothermal', m: 'Crystallization', d: 'Sealed heating grows crystals; neutralize rinse waste in the lab.' } },
-      { id: { t: 'Pelet & uji lab', m: 'FTIR / SSA', d: 'Cetak jadi pelet berpengikat pati/kitosan sebelum dipasang di bak filter.' },
-        en: { t: 'Pellet & test', m: 'FTIR / AAS', d: 'Bind powder into pellets before loading into the filter bay.' } },
+      { id: { t: 'Isi 3 sekat', m: '55 : 40 : 5', d: 'Susun kantong jaring Biochar, Zeolit 1–2 mm, dan Kitosan berurutan di bak filter.' },
+        en: { t: 'Pack 3 stages', m: '55 : 40 : 5', d: 'Load Biochar, 1–2 mm Zeolite, and Chitosan mesh bags sequentially.' } },
+      { id: { t: 'Uji aliran', m: 'Tangki demo', d: 'Alirkan air sampel berwarna untuk memeriksa kestabilan debit dan tidak ada serbuk hanyut.' },
+        en: { t: 'Flow check', m: 'Demo tank', d: 'Run dyed water through the column to check steady flow and zero washout.' } },
+      { id: { t: 'Baca 4 sensor', m: 'RGB, pH, TDS', d: 'Bandingkan ΔE warna, pH, TDS, dan kekeruhan sebelum dan sesudah melewati filter.' },
+        en: { t: '4-sensor check', m: 'RGB, pH, TDS', d: 'Compare color ΔE, pH, TDS, and turbidity before and after the filter.' } },
+      { id: { t: 'Ganti kantong', m: '±5 menit', d: 'Angkat kantong lama saat warna keluaran naik atau debit mulai melambat.' },
+        en: { t: 'Swap bags', m: '~5 minutes', d: 'Lift out spent mesh cartridges once outlet color rises or flow slows.' } },
+      { id: { t: 'Kelola aman B3', m: 'Mitra DLH', d: 'Keringkan untuk stabilisasi atau serahkan ke mitra pengolah B3 DLH — tidak dibuang ke sawah.' },
+        en: { t: 'Safe B3 handling', m: 'DLH partner', d: 'Dry for stabilization or hand over via DLH hazardous-waste partners — never back to fields.' } },
     ],
   },
 };
+
+const POSTER_REFS = [
+  'Badan Pengawas Obat dan Makanan Republik Indonesia. (2022). Peraturan BPOM Nomor 9 Tahun 2022 tentang Persyaratan Cemaran Logam Berat dalam Pangan Olahan. Jakarta: BPOM RI.',
+  'Badan Pusat Statistik Kabupaten Bandung. (2024). Kecamatan Rancaekek Dalam Angka 2024 (No. Katalog 1102001.3204110; No. Publikasi 32040.24023). Soreang: BPS Kabupaten Bandung.',
+  'Badan Standardisasi Nasional. (2009). SNI 7387:2009: Batas Maksimum Cemaran Logam Berat dalam Pangan. Jakarta: BSN.',
+  'Doondani, P., Gomase, V., Saravanan, D., & Jugade, R. M. (2022). Chitosan coated cotton-straw-biochar as an admirable adsorbent for reactive red dye. Results in Engineering, 15, 100515. https://doi.org/10.1016/j.rineng.2022.100515',
+  'Kementerian Koordinator Bidang Perekonomian RI. (2024). Laporan Pencapaian Tujuan Pembangunan Berkelanjutan (TPB/SDGs) Indonesia 2024. Jakarta: Kemenko Perekonomian RI.',
+  'Kementerian Lingkungan Hidup dan Kehutanan RI. (2019). PermenLHK Nomor P.16/MENLHK/SETJEN/KUM.1/4/2019 tentang Baku Mutu Air Limbah Industri Tekstil. Jakarta: KLHK.',
+  'Kementerian Pertanian RI. (2023). Rencana Strategis Peningkatan Produksi Pangan dan Pemulihan Lahan Pertanian Kritis 2024–2029. Jakarta: Kementan RI.',
+  'Khalil, U., Shakoor, M. B., Ali, S., Rizwan, M., Alyemeni, M. N., & Wijaya, L. (2020). Adsorption-reduction performance of tea waste and rice husk biochars for Cr(VI) elimination from wastewater. Journal of Saudi Chemical Society, 24(11), 799–810. https://doi.org/10.1016/j.jscs.2020.07.001',
+  'Komarawidjaja, W. (2016). Sebaran limbah cair industri tekstil dan dampaknya di beberapa desa Kecamatan Rancaekek Kabupaten Bandung. Jurnal Teknologi Lingkungan, 17(2), 118–125. https://doi.org/10.29122/jtl.v17i2.1045',
+  'Marselina, M., & Wijaya, M. (2024). Heavy metals in water and sediment of Cikijing River, Rancaekek District, West Java: Contamination distribution and ecological risk assessment. PLOS ONE. https://doi.org/10.1371/journal.pone.0294642',
+  'Pemerintah Republik Indonesia. (2021). Peraturan Pemerintah Nomor 22 Tahun 2021 tentang Penyelenggaraan Perlindungan dan Pengelolaan Lingkungan Hidup. Jakarta: Sekretariat Negara.',
+  'Pemerintah Republik Indonesia. (2024). Asta Cita: 8 Misi Menuju Indonesia Emas 2045. Jakarta: Kabinet Merah Putih.',
+  'Pode, R. (2016). Potential applications of rice husk ash waste from rice husk biomass power plant. Renewable and Sustainable Energy Reviews, 53, 1468–1485. https://doi.org/10.1016/j.rser.2015.09.051',
+  'Raditya, M., Pratama, I. P. E. W., Bagastyo, A. Y., Nurhayati, E., & Kalahari, B. (2024). Wastewater monitoring system in the textile industry. Bulletin of Electrical Engineering and Informatics, 13(5). https://doi.org/10.11591/eei.v13i5.7220',
+  'Wibowo, E., Rokhmat, M., Sutisna, Murniati, R., Khairurrijal, & Abdullah, M. (2017). Identification of natural zeolite from Sukabumi, West Java, Indonesia: structure, chemical composition, morphology and molecular vibration. Materials Research Express, 4(6), 064002. https://doi.org/10.1088/2053-1591/aa731d',
+];
+
+function renderPosterPage() {
+  const p = t().poster;
+  const el = document.getElementById('pagePoster');
+  el.innerHTML = `
+    <div class="editorial-wrap poster-wrap">
+      <p class="kicker">${p.kicker}</p>
+      <h2 class="ed-title">${p.title}</h2>
+      <p class="ed-lead">${p.lead}</p>
+      <div class="cta-row">
+        <button class="btn-primary" id="btnZoomPoster" type="button">${p.zoomBtn}</button>
+        <a class="btn-moss btn-link" href="./assets/AgroResilience_GK_2026_60x80cm.pdf" download="AgroResilience_GK_2026_60x80cm.pdf">${p.downloadPdf}</a>
+        <a class="btn-secondary btn-link" href="./assets/poster-gk-2026.png" download="AgroResilience_GK_2026_Preview.png">${p.downloadPng}</a>
+        <button class="btn-secondary" id="posterTo3d" type="button">${p.open3d}</button>
+        <button class="btn-secondary" id="posterToSim" type="button">${p.openSim}</button>
+      </div>
+
+      <div class="stat-grid">
+        ${p.specs.map(([k, v]) => `<div class="stat-card"><div class="stat-lbl">${k}</div><div class="stat-val" style="font-size:17px;margin-top:4px">${v}</div></div>`).join('')}
+      </div>
+
+      <div class="ed-card poster-frame-card">
+        <button class="poster-img-trigger" id="posterImgTrigger" type="button" aria-label="${p.zoomBtn}">
+          <img src="./assets/poster-gk-2026.png" alt="${p.title}" loading="eager" />
+          <span class="poster-zoom-badge">${p.zoomBtn}</span>
+        </button>
+        <p class="poster-caption-note">${p.hint}</p>
+      </div>
+
+      <div class="ed-card">
+        <h2>${p.refsTitle}</h2>
+        <p>${p.refsLead}</p>
+        <ol class="poster-ref-list">
+          ${POSTER_REFS.map((r) => `<li>${r}</li>`).join('')}
+        </ol>
+      </div>
+    </div>`;
+
+  const openLb = () => {
+    document.getElementById('posterLightbox').hidden = false;
+  };
+  el.querySelector('#btnZoomPoster').onclick = openLb;
+  el.querySelector('#posterImgTrigger').onclick = openLb;
+  el.querySelector('#posterTo3d').onclick = () => showView('workbench', 'iso');
+  el.querySelector('#posterToSim').onclick = () => showView('webapp', 'iso');
+}
 
 function renderHuskPage() {
   const el = document.getElementById('pageHusk');
@@ -1033,7 +1105,7 @@ function renderBomTab(el) {
     <div class="calc-grid">
       <div class="calc-item"><span>1 Unit Smart AutoGate</span><strong>Rp6.500.000</strong></div>
       <div class="calc-item"><span>Demo Meja (V2)</span><strong>Rp1,52–1,95 Jt</strong></div>
-      <div class="calc-item"><span>Pilot 7 Bulan (0,5 ha)</span><strong>Rp27.000.000</strong></div>
+      <div class="calc-item"><span>Pilot 7 Bulan (0,5 ha)</span><strong>Rp21.000.000</strong></div>
       <div class="calc-item"><span>SDG Fokus</span><strong>SDG 2 &amp; 12</strong></div>
     </div>
     <button class="btn-primary" id="btnExportBom" style="width:100%">${t().bomExport}</button>`;
@@ -1247,6 +1319,7 @@ document.querySelectorAll('[data-lang]').forEach((b) => {
     if (state.view === 'intro') renderIntroPage();
     else if (state.view === 'how') renderHowPage();
     else if (state.view === 'husk') renderHuskPage();
+    else if (state.view === 'poster') renderPosterPage();
     else { renderTabs(); renderInspector(); }
   };
 });
@@ -1371,10 +1444,14 @@ document.getElementById('btnHelp').onclick = () => { helpModal.hidden = false; }
 document.getElementById('btnCloseHelp').onclick = () => { helpModal.hidden = true; };
 helpModal.onclick = (e) => { if (e.target === helpModal) helpModal.hidden = true; };
 
+const posterLightbox = document.getElementById('posterLightbox');
+document.getElementById('btnClosePosterLb').onclick = () => { posterLightbox.hidden = true; };
+document.getElementById('posterLbStage').onclick = (e) => { if (e.target === e.currentTarget) posterLightbox.hidden = true; };
+
 window.addEventListener('keydown', (e) => {
   if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
   const k = e.key.toLowerCase();
-  if (k === 'escape') { helpModal.hidden = true; document.getElementById('partDetailCard').hidden = true; scene.selectPart(null, false); }
+  if (k === 'escape') { helpModal.hidden = true; posterLightbox.hidden = true; document.getElementById('partDetailCard').hidden = true; scene.selectPart(null, false); }
   else if (k === 'e') { const n = Number(exRange.value) > 0 ? 0 : 75; exRange.value = n; scene.setExplode(n); document.getElementById('explodePct').textContent = `${n}%`; }
   else if (k === 'x') document.getElementById('btnXray').click();
   else if (k === 'a') document.getElementById('btnWater').click();
